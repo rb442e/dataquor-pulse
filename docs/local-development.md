@@ -2,15 +2,15 @@
 
 Use one local development environment. Docker Compose should start the required supporting services, including PostgreSQL with pgvector. Provide fixtures and simulated integrations so a developer can exercise the product without credentials. Keep Ollama as the sole model runtime. Native versus containerized Ollama remains open.
 
-## Planned command interface
+## Command interface
 
-These commands are design targets. No application scripts have been implemented yet.
+See the [run guide](../README.md). The reader, seed and verification commands are available. Both pipeline commands are planned. Use `./pnpmw` in place of `pnpm` for the local launcher.
 
 | Command | Expected result |
 | --- | --- |
-| `pnpm setup` | Validate dependencies and configuration, initialize the database, run migrations and seed sample data. |
+| `pnpm run setup` | Validate dependencies and configuration, initialize the database, run migrations and seed sample data. |
 | `pnpm dev` | Start the local application and its supporting services with one command after setup. |
-| `pnpm test` | Run unit and integration tests. |
+| `pnpm test` | Run the current integrated browser suite. |
 | `pnpm test:e2e` | Exercise reader and editorial journeys through Playwright. |
 | `pnpm db:seed` | Load representative sample data. |
 | `pnpm pipeline:run` | Run candidate processing locally. |

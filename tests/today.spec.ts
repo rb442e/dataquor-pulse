@@ -1,0 +1,103 @@
+import { test, expect } from "@playwright/test";
+import { connect } from "../packages/database/connection";
+import { editions } from "../packages/database/editions";
+import { talks } from "../scripts/fixtures";
+import AxeBuilder from "@axe-core/playwright";
+
+test("Today shows the persisted edition in publication order after reload", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Today", exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText("Tuesday, December 15, 2026")).toBeVisible({
+    timeout: 2000,
+  });
+  await expect(page.getByText("5 videos", { exact: true })).toBeVisible();
+  const talks = page.getByRole("article");
+  await expect(talks).toHaveCount(5);
+  const first = talks.first();
+  for (const detail of [
+    "Building agents that recover from failure",
+    "Mira Chen",
+    "Systems Forum",
+    "24:18",
+    "12,480 views",
+    "Retry failed tool calls",
+  ]) {
+    await expect(first).toContainText(detail);
+  }
+  await expect(first.locator("img")).toBeVisible();
+});
+
+test("an unpublished day stays distinct from a published edition with zero talks", async ({
+  page,
+}) => {
+  const db = connect(true);
+  try {
+    await db.delete(editions);
+    await db.insert(editions).values({ day: "2026-12-14", talks });
+    await page.goto("/");
+    await expect(page.getByText("Awaiting publication")).toBeVisible({
+      timeout: 2000,
+    });
+    await expect(page.getByRole("article")).toHaveCount(0);
+    await db.insert(editions).values({ day: "2026-12-15", talks: [] });
+    await page.reload();
+    await expect(page.getByText("No selections today")).toBeVisible();
+    await expect(page.getByText("0 videos")).toBeVisible();
+    await expect(page.getByRole("article")).toHaveCount(0);
+  } finally {
+    await db.delete(editions);
+    await db.insert(editions).values({ day: "2026-12-15", talks });
+    await db.$client.end();
+  }
+});
+
+test("the responsive reader follows system colors and remembers a keyboard override", async ({
+  page,
+}, testInfo) => {
+  const external: string[] = [];
+  page.on("request", (req) => {
+    if (
+      /^https?:/.test(req.url()) &&
+      new URL(req.url()).hostname !== "127.0.0.1"
+    )
+      external.push(req.url());
+  });
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveCSS("color-scheme", "dark", {
+    timeout: 2000,
+  });
+  await expect(page.getByRole("radio", { name: "System" })).toBeChecked();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("radio", { name: "System" })).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("radio", { name: "Light" })).toBeChecked();
+  await page.reload();
+  await expect(page.locator("html")).toHaveCSS("color-scheme", "light");
+  await expect(page.getByRole("radio", { name: "Light" })).toBeChecked();
+  for (const [width, height] of [
+    [1280, 900],
+    [375, 812],
+    [320, 680],
+  ]) {
+    await page.setViewportSize({ width, height });
+    if (width === 375) await page.getByRole("radio", { name: "Dark" }).click();
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+      .toBe(width);
+    const result = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+      .analyze();
+    expect(result.violations).toEqual([]);
+    await page.screenshot({
+      path: testInfo.outputPath(`today-${width}.png`),
+      fullPage: true,
+    });
+  }
+  expect(external).toEqual([]);
+});

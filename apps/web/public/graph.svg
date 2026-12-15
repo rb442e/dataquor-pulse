@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 225">
+  <defs>
+    <radialGradient id="sky"><stop stop-color="#144993"/><stop offset="1" stop-color="#091b47"/></radialGradient>
+    <radialGradient id="orb" cx=".3" cy=".2" r=".8"><stop stop-color="white"/><stop offset="1" stop-color="#5ab9ff"/></radialGradient>
+  </defs>
+  <rect width="400" height="225" fill="url(#sky)"/>
+  <path d="M-30 13 85 132 144 37 213 106 280 36 331 141 420 86M-25 183 85 132 213 106 331 141 417 221M156 260 85 132 180 191 213 106 267 205 331 141M144 37 280 36 450 -4M144 37 180 191 267 205 280 36" stroke-width="2" stroke="#72bdfc" fill="none"/>
+  <g fill="url(#orb)">
+    <circle cx="85" cy="132" r="20"/><circle cx="144" cy="37" r="12"/>
+    <circle cx="213" cy="106" r="29"/><circle cx="280" cy="36" r="17"/>
+    <circle cx="331" cy="141" r="13"/><circle cx="180" cy="191" r="17"/><circle cx="267" cy="205" r="9"/>
+  </g>
+</svg>

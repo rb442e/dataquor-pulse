@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 225">
+  <defs>
+    <g id="rows" stroke-width="2" fill="none">
+      <path id="wave" d="M-10 94C85 131 86-63 198 71S343 22 410 48"/>
+      <use href="#wave" y="6"/><use href="#wave" y="12"/><use href="#wave" y="18"/><use href="#wave" y="24"/>
+    </g>
+  </defs>
+  <rect width="400" height="225" fill="#142e31"/>
+  <use href="#rows" stroke="#eafc82"/>
+  <use href="#rows" y="30" stroke="#b4ed77"/>
+  <use href="#rows" y="60" stroke="#6cd998"/>
+  <use href="#rows" y="90" stroke="#47bfa7"/>
+  <use href="#rows" y="120" stroke="#408e90"/>
+</svg>

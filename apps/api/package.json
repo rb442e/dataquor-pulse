@@ -1,0 +1,14 @@
+{
+  "name": "@radar/api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch server.ts"
+  },
+  "dependencies": {
+    "fastify": "^5",
+    "drizzle-orm": "^0.45",
+    "pg": "^8",
+    "zod": "^4"
+  }
+}

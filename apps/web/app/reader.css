@@ -1,0 +1,243 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --paper: light-dark(#fff, #10151e);
+  --ink: light-dark(#132038, #eff5fc);
+  --copy: light-dark(#46566e, #c5cfde);
+  --muted: light-dark(#59697f, #a8b8cd);
+  --line: light-dark(#e2e8ef, #2a3747);
+  --accent: light-dark(#006c61, #51dec6);
+  --tag: light-dark(#e3f6f0, #143a37);
+  --soft: light-dark(#f1f4f8, #202a39);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+  }
+}
+:root:has([value="Dark"]:checked) {
+  color-scheme: dark;
+}
+:root:has([value="Light"]:checked) {
+  color-scheme: light;
+}
+
+body {
+  font:
+    15px/1.5 "Inter Variable",
+    sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+}
+.wrap {
+  width: min(920px, 90%);
+  margin-inline: auto;
+}
+header {
+  border-bottom: 1px solid var(--line);
+}
+header .wrap {
+  height: 76px;
+}
+.brand {
+  font-size: 21px;
+  font-weight: 760;
+  letter-spacing: -0.055em;
+}
+.brand svg {
+  color: var(--accent);
+  margin-right: 9px;
+}
+.brand span {
+  color: var(--accent);
+  font-weight: 550;
+  margin-left: 5px;
+}
+fieldset {
+  padding: 3px;
+  border-radius: 11px;
+  background: var(--soft);
+}
+label {
+  width: 34px;
+  height: 29px;
+  border-radius: 8px;
+  color: var(--muted);
+}
+label:hover {
+  color: var(--accent);
+}
+label:has(:checked) {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 1px 4px #14223621;
+}
+label:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+main {
+  padding-bottom: 48px;
+}
+.intro {
+  padding-block: 38px 24px;
+  border-bottom: 1px solid var(--line);
+}
+h1 {
+  font-size: clamp(32px, 4vw, 42px);
+  line-height: 1.1;
+  font-weight: 740;
+  letter-spacing: -0.055em;
+}
+.sample {
+  font-size: 12px;
+  color: var(--accent);
+  border-radius: 6px;
+  font-weight: 600;
+  background: var(--tag);
+  padding: 4px 8px;
+}
+time,
+.count {
+  color: var(--muted);
+  font-size: 14px;
+  margin-top: 12px;
+}
+.count {
+  font-weight: 550;
+}
+article {
+  display: grid;
+  grid-template-columns: 1fr 23%;
+  column-gap: 34px;
+  row-gap: 13px;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--line);
+}
+.category {
+  font-weight: 650;
+  color: var(--accent);
+  font-size: 12px;
+}
+h2 {
+  font-size: clamp(19px, 2.1vw, 23px);
+  margin: 5px 0 7px;
+  line-height: 1.25;
+  font-weight: 690;
+  letter-spacing: -0.033em;
+}
+p {
+  color: var(--copy);
+  letter-spacing: -0.008em;
+}
+.details {
+  font-size: 13px;
+  color: var(--muted);
+  gap: 4px 12px;
+}
+.details strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+.details span:first-of-type::before {
+  content: "·";
+  margin-right: 12px;
+}
+.views {
+  gap: 5px;
+}
+.cover {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  align-self: center;
+  aspect-ratio: 16/9;
+  background: var(--soft);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.cover span {
+  position: absolute;
+  bottom: 7px;
+  right: 7px;
+  padding: 2px 6px;
+  color: white;
+  background: #060c19df;
+  border-radius: 5px;
+  font-weight: 600;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+section {
+  padding: 64px 0;
+  text-align: center;
+}
+@media (max-width: 700px) {
+  header .wrap {
+    height: 62px;
+  }
+  .brand {
+    font-size: 18px;
+  }
+  .brand svg {
+    width: 23px;
+    margin-right: 6px;
+  }
+  label {
+    width: 29px;
+  }
+  .intro {
+    padding-block: 28px 19px;
+  }
+  .count,
+  time {
+    font-size: 12px;
+  }
+  article {
+    grid-template-columns: 1fr 32%;
+    gap: 10px 12px;
+    padding: 20px 0;
+  }
+  .copy {
+    display: contents;
+  }
+  .category,
+  h2 {
+    grid-column: 1;
+  }
+  h2 {
+    font-size: 18px;
+    margin: -5px 0 0;
+  }
+  .cover {
+    border-radius: 8px;
+  }
+  .cover span {
+    font-size: 10px;
+    bottom: 4px;
+    right: 4px;
+  }
+  p,
+  .details {
+    grid-column: 1 / -1;
+    font-size: 14px;
+  }
+  .details {
+    font-size: 12px;
+    gap: 4px 8px;
+  }
+  .details span:first-of-type::before {
+    margin-right: 8px;
+  }
+}
+@media (max-width: 380px) {
+  .count svg {
+    display: none;
+  }
+  .brand {
+    font-size: 16px;
+  }
+  .sample {
+    font-size: 11px;
+  }
+}

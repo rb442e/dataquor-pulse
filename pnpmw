@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+export PATH="$PWD/.local/node_modules/.bin:$PATH"
+export NEXT_TELEMETRY_DISABLED=1 TURBO_TELEMETRY_DISABLED=1
+if command -v pnpm >/dev/null 2>&1; then
+  exec pnpm "$@"
+fi
+exec corepack pnpm "$@"

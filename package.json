@@ -1,0 +1,33 @@
+{
+  "name": "dataquor-pulse",
+  "private": true,
+  "packageManager": "pnpm@10.34.10",
+  "type": "module",
+  "scripts": {
+    "setup": "pnpm install --frozen-lockfile && pnpm db:seed",
+    "db:seed": "tsx scripts/seed.ts",
+    "dev": "NEXT_TELEMETRY_DISABLED=1 TURBO_TELEMETRY_DISABLED=1 turbo run dev",
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "playwright test",
+    "test": "pnpm test:e2e",
+    "verify": "pnpm format:check && pnpm typecheck && pnpm build && pnpm test",
+    "build": "pnpm --filter @radar/web build",
+    "format:check": "prettier --check \"apps/*/app/*.{ts,tsx,css}\" \"apps/api/*.ts\" \"{scripts,tests,packages}/**/*.ts\" playwright.config.ts",
+    "predev": "pnpm db:seed"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.0",
+    "@playwright/test": "^1.60.0",
+    "@types/node": "^22",
+    "@types/pg": "^8",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "drizzle-orm": "^0.45",
+    "pg": "^8",
+    "prettier": "^3.10.3",
+    "tsx": "^4",
+    "turbo": "^2",
+    "typescript": "^5.9",
+    "zod": "^4.6.7"
+  }
+}
