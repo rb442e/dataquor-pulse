@@ -10,6 +10,19 @@ export const native =
   !process.env.DATABASE_URL && existsSync(nativeBin + "pg_ctl");
 
 export function connect(test = false) {
+  const url = process.env.DATABASE_URL;
+  if (url) {
+    const target = new URL(url);
+    if (
+      !["localhost", "127.0.0.1", "[::1]"].includes(target.hostname) ||
+      target.searchParams.has("options") ||
+      target.searchParams.has("host")
+    ) {
+      throw new Error(
+        "Use a local database URL without host or options overrides.",
+      );
+    }
+  }
   const pool = new pg.Pool({
     ...(native
       ? { host: local + "socket", user: "radar", database: "postgres" }

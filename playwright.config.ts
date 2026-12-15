@@ -15,10 +15,11 @@ export default defineConfig({
       command:
         "node --import tsx scripts/seed.ts --test && node --import tsx apps/api/server.ts",
       port: 4141,
-      env: { NODE_ENV: "test" },
+      env: { NODE_ENV: "test", RADAR_TEST_TIME: "2026-12-16T02:00:00Z" },
     },
     {
-      command: "cd apps/web && node_modules/.bin/next dev -H 127.0.0.1 -p 3131",
+      command:
+        "cd apps/web && node_modules/.bin/next start -H 127.0.0.1 -p 3131",
       port: 3131,
       env: { NEXT_TELEMETRY_DISABLED: "1", RADAR_API: "http://127.0.0.1:4141" },
     },

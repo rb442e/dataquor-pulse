@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { connect } from "../packages/database/connection";
-import { editions } from "../packages/database/editions";
+import { testEditions as editions } from "../packages/database/editions";
 import { talks } from "../scripts/fixtures";
 import AxeBuilder from "@axe-core/playwright";
 
@@ -100,4 +100,23 @@ test("the responsive reader follows system colors and remembers a keyboard overr
     });
   }
   expect(external).toEqual([]);
+});
+
+test("the public contract describes the edition returned to the reader", async ({
+  request,
+}) => {
+  const api = "http://127.0.0.1:4141";
+  const contract = await request.get(api + "/openapi.json");
+  expect(contract.ok()).toBe(true);
+  const { paths } = await contract.json();
+  expect(
+    paths["/editions/today"].get.responses["200"].content["application/json"]
+      .schema.required,
+  ).toEqual(["day", "talks"]);
+  const response = await request.get(api + "/editions/today");
+  expect(response.headers()["x-request-id"]).toBeTruthy();
+  expect(await response.json()).toMatchObject({
+    day: "2026-12-15",
+    talks: expect.any(Array),
+  });
 });

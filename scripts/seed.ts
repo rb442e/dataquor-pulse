@@ -1,49 +1,14 @@
-import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { startDatabase } from "./database.ts";
+import { connect } from "../packages/database/connection.ts";
 import {
-  connect,
-  local,
-  native,
-  nativeBin,
-} from "../packages/database/connection.ts";
-import { easternDay, editions } from "../packages/database/editions.ts";
+  easternDay,
+  editions,
+  testEditions,
+} from "../packages/database/editions.ts";
 import { talks } from "./fixtures.ts";
 
-if (native) {
-  const data = local + "postgres";
-  const socket = local + "socket";
-  mkdirSync(socket, { recursive: true, mode: 0o700 });
-  if (!existsSync(data + "/PG_VERSION")) {
-    execFileSync(nativeBin + "initdb", [
-      "-D",
-      data,
-      "-U",
-      "radar",
-      "--auth-host=reject",
-      "--auth-local=trust",
-      "--locale=C",
-      "-E",
-      "UTF8",
-    ]);
-  }
-  if (!existsSync(data + "/postmaster.pid")) {
-    execFileSync(nativeBin + "pg_ctl", [
-      "-D",
-      data,
-      "-l",
-      local + "pg.log",
-      "-o",
-      `-h '' -k '${socket}'`,
-      "-w",
-      "start",
-    ]);
-  }
-} else if (!process.env.DATABASE_URL) {
-  execFileSync("docker", ["compose", "up", "-d", "--wait", "database"], {
-    stdio: "inherit",
-  });
-}
-
+startDatabase();
 const test = process.argv.includes("--test");
 const db = connect(test);
 try {
@@ -53,9 +18,16 @@ try {
     "utf8",
   );
   await db.$client.query(migration);
-  const day = test ? "2026-12-15" : easternDay(new Date());
-  await db.insert(editions).values({ day, talks }).onConflictDoNothing();
-  console.log("Local edition ready for", day);
+  const day = easternDay(new Date(process.env.RADAR_TEST_TIME ?? Date.now()));
+  if (test) {
+    await db
+      .insert(testEditions)
+      .values({ day, talks })
+      .onConflictDoUpdate({ target: testEditions.day, set: { talks } });
+  } else {
+    await db.insert(editions).values({ day, talks }).onConflictDoNothing();
+  }
+  console.log(JSON.stringify({ event: "edition.ready", day, test }));
 } finally {
   await db.$client.end();
 }

@@ -21,7 +21,7 @@ Visit [Today](http://127.0.0.1:3000). The API runs on loopback port 4040. Stop t
 
 ## Verify
 
-Stop the development server before starting browser tests. macOS uses installed Chrome by default. On other platforms install Chromium with `./pnpmw exec playwright install chromium`. Set `PW_CHANNEL=chromium` to use Playwright Chromium on macOS.
+Setup builds the reader for offline startup. Run `./pnpmw build` after web changes. Stop the development server before starting browser tests. macOS uses installed Chrome by default. On other platforms install Chromium with `./pnpmw exec playwright install chromium`. Set `PW_CHANNEL=chromium` to use Playwright Chromium on macOS.
 
 ```sh
 ./pnpmw verify

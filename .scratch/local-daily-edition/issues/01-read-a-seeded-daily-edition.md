@@ -10,7 +10,7 @@
 - [x] Today shows the editorial date, actual count and compact rows with title, speaker, event, duration, description and allowed thumbnail and views. A short edition has no filler.
 - [x] A day awaiting publication is distinguishable from a published empty edition. Neither silently substitutes yesterday’s edition.
 - [x] The feed remains legible on mobile and desktop, works from the keyboard and follows the system theme with a persisted manual override.
-- [x] A Playwright smoke journey with real local PostgreSQL verifies populated and empty states after reload. Run it with accessibility, type and migration checks locally and in CI within the free allowance.
+- [ ] A Playwright smoke journey with real local PostgreSQL verifies populated and empty states after reload. Run it with accessibility, type and migration checks locally and in CI within the free allowance.
 
 ## Comments
 
