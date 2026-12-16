@@ -17,6 +17,8 @@ uses the curated catalog, current filters and in-app player.
   preserve expert, query and category in links and browser history.
 - [ ] Opening a result uses the existing single in-app player and related-video
   list. Back navigation restores the selected expert and filters.
+- [ ] Only catalog entries verified playable in the official embedded player
+  are offered; playback stays in the app with no popup or fallback video.
 - [ ] Verify desktop and mobile layouts, keyboard navigation, empty/short
   results, and the route with focused Playwright tests.
 

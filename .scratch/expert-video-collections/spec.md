@@ -44,6 +44,10 @@ existing in-app player.
   the daily edition. Preserve the expert and filters in shareable URLs.
 - Use YouTube's official embedded player and source link. Do not download
   videos, fetch transcripts, or make transcript-based briefs.
+- Include a video only after verifying that its public watch page and official
+  embedded player are available and playable. Exclude private, removed,
+  restricted, embed-disabled, or otherwise unplayable videos. Never route
+  playback to a popup or silently substitute another video.
 - Use the existing responsive visual system and accessible controls. Do not
   reuse the supplied profile-image links; use names and expertise text.
 
@@ -56,10 +60,13 @@ existing in-app player.
 3. Filter that expert's results by a keyword or topic; clearing filters restores
    the full expert list.
 4. Open a result and watch it in the existing in-app player with related
-   videos beside it. Browser back returns to the same expert and filters.
+   videos beside it. The selected video is playable in the official embedded
+   player, not a popup. Browser back returns to the same expert and filters.
 5. On mobile, navigate and play a video without horizontal overflow or a popup.
 6. With missing, expired or unverified metadata, the affected video is excluded
    from the ranked list rather than given a fabricated value.
+7. Videos that fail verification in the official embedded player are excluded
+   rather than linked as playable results.
 
 ## Out of scope
 
