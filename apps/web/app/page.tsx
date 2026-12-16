@@ -5,7 +5,7 @@ import { Selection } from "./selection";
 import { featured } from "./featured";
 import { WatchPage } from "./watch-page";
 import { TopicChips } from "./topic-chips";
-import { collectionHref, filterTalks } from "./search";
+import { collectionHref, filterTalks, hasAppPlayback } from "./search";
 import { AppHeader } from "./app-header";
 
 function sampleTalk(talk: Talk): Talk {
@@ -36,7 +36,8 @@ export default async function Today({
   });
   if (!response.ok) throw new Error("Edition unavailable");
   const { day, talks: edition } = today.parse(await response.json());
-  const talks = samples ? edition?.map(sampleTalk) : featured;
+  const candidates = samples ? edition?.map(sampleTalk) : featured;
+  const talks = candidates?.filter(hasAppPlayback);
   const topics = [...new Set(talks?.map((talk) => talk.category) ?? [])];
   const visibleTalks = talks ? filterTalks(talks, query, category) : undefined;
   const selectedIndex =
@@ -124,11 +125,19 @@ export default async function Today({
         </div>
         {!talks?.length && (
           <section>
-            <h2>{talks ? "No selections today" : "Awaiting publication"}</h2>
+            <h2>
+              {!candidates
+                ? "Awaiting publication"
+                : candidates.length === 0
+                  ? "No selections today"
+                  : "No playable videos"}
+            </h2>
             <p>
-              {talks
-                ? "No talks qualified for this edition."
-                : "Today's edition hasn't been published yet."}
+              {!candidates
+                ? "Today's edition hasn't been published yet."
+                : candidates.length === 0
+                  ? "No talks qualified for this edition."
+                  : "This collection has no videos with in-app playback."}
             </p>
           </section>
         )}

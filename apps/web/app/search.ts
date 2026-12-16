@@ -22,6 +22,10 @@ export function collectionHref({
   return search ? `/?${search}` : "/";
 }
 
+export function hasAppPlayback(talk: Talk) {
+  return talk.playback?.kind === "youtube" || talk.playback?.kind === "local";
+}
+
 export function filterTalks(talks: Talk[], query?: string, category?: string) {
   const terms = query?.toLowerCase().trim().split(/\s+/).filter(Boolean) ?? [];
   return talks

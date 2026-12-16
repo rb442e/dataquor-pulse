@@ -113,52 +113,32 @@ test("offline samples play one local video with related talks beside it", async 
   expect(youtubeRequests).toEqual([]);
 });
 
-test("restricted videos keep their source permissions and unknown dates", async ({
-  page,
-}) => {
+test("collections omit videos without in-app playback", async ({ page }) => {
   const db = connect(true);
   const day = eq(testEditions.day, "2026-12-15");
+  const editionTalks = [
+    {
+      ...talks[0],
+      playback: { kind: "link" as const, id: "D7_ipDqhtwk" },
+      published: "2026-12-15",
+      presented: "2025-10-20",
+    },
+    { ...talks[1], playback: { kind: "unavailable" as const } },
+    talks[2],
+  ];
   try {
-    await db
-      .update(testEditions)
-      .set({
-        talks: [
-          {
-            ...talks[0],
-            playback: { kind: "link", id: "D7_ipDqhtwk" },
-            published: "2026-12-15",
-            presented: "2025-10-20",
-          },
-          { ...talks[1], playback: { kind: "unavailable" } },
-        ],
-      })
-      .where(day);
+    await db.update(testEditions).set({ talks: editionTalks }).where(day);
     await page.goto("/?view=samples");
-    await page.getByRole("link", { name: talks[0].title, exact: true }).click();
-    const firstDetails = page.locator(".watch-content");
-    await expect(firstDetails.getByText("2026-12-15")).toBeVisible();
+    await expect(page.getByRole("article")).toHaveCount(1);
     await expect(
-      firstDetails.getByText("2025-10-20 · Earlier recording"),
+      page.getByRole("article").getByText(talks[2].title),
     ).toBeVisible();
-    await expect(
-      firstDetails.getByRole("link", { name: "Open in YouTube" }),
-    ).toHaveCount(1);
-    await expect(
-      firstDetails.locator(".watch-player video, iframe"),
-    ).toHaveCount(0);
+    await expect(page.getByText(talks[0].title)).toHaveCount(0);
+    await expect(page.getByText(talks[1].title)).toHaveCount(0);
 
-    await page
-      .getByRole("complementary", { name: "Related videos" })
-      .getByRole("link", { name: new RegExp(talks[1].title) })
-      .click();
-    await expect(page.getByText("Recording unavailable")).toBeVisible();
-    await expect(page.locator(".watch-content")).toContainText("Unknown");
-    await expect(
-      page.locator(".watch-content").getByText("Unknown"),
-    ).toHaveCount(2);
-    await expect(
-      page.locator(".watch-player iframe, .watch-player video"),
-    ).toHaveCount(0);
+    await page.getByRole("link", { name: talks[2].title, exact: true }).click();
+    await expect(page.locator(".watch-player video")).toBeVisible();
+    await expect(page.locator(".watch-player iframe")).toHaveCount(0);
     await expect(
       page.getByRole("link", { name: "Open in YouTube" }),
     ).toHaveCount(0);

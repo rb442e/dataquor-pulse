@@ -44,10 +44,12 @@ existing in-app player.
   the daily edition. Preserve the expert and filters in shareable URLs.
 - Use YouTube's official embedded player and source link. Do not download
   videos, fetch transcripts, or make transcript-based briefs.
-- Include a video only after verifying that its public watch page and official
-  embedded player are available and playable. Exclude private, removed,
-  restricted, embed-disabled, or otherwise unplayable videos. Never route
-  playback to a popup or silently substitute another video.
+- Across all collections, include only videos with in-app playback: the
+  official YouTube embed or a local video. Exclude link-only, unavailable or
+  otherwise unsupported records. Expert catalog entries additionally require
+  verification that their public watch page and official embedded player are
+  available and playable. Never route playback to a popup or silently
+  substitute another video.
 - Use the existing responsive visual system and accessible controls. Do not
   reuse the supplied profile-image links; use names and expertise text.
 
