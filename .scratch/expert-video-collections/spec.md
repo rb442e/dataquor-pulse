@@ -19,7 +19,7 @@ existing in-app player.
 
 ## Approved scope
 
-- Experts: Matt Pocock, Andrej Karpathy, Dex Horthy, Harrison Chase, Simon
+-   Experts: Matt Pocock, Andrej Karpathy, Dex Horthy, Harrison Chase, Simon
   Willison, Lydia Hallie, Andrew Ng, Chip Huyen, swyx, Armin Ronacher, Kent C.
   Dodds, Barry Zhang, Mario Zechner, Jeremy Howard, Sebastian Raschka, Jim Fan,
   François Chollet and Ilya Sutskever.
@@ -28,10 +28,9 @@ existing in-app player.
 - Use only verified, source-linked metadata and original public view counts
   where that use is permitted. Do not invent counts, dates, selection evidence
   or content summaries.
-- Reuse the daily editorial eligibility gate and publication-window order:
-  start with seven days, widen to fourteen and thirty days, then continue into
-  older available archive windows if fewer than five qualify. Within each
-  window, rank eligible videos by unmodified public view counts where
+- Reuse the daily editorial eligibility gate. Prefer seven-, fourteen- and
+  thirty-day publication windows in order, then widen to older archive records
+  as needed. Rank eligible videos using unmodified public view counts where
   permitted, with deterministic publication-date and title tie-breakers. Apply
   the four-per-primary-category cap. The two-per-speaker edition cap does not
   apply to a page explicitly focused on one expert.
@@ -70,7 +69,8 @@ existing in-app player.
 ## Decisions
 
 The user selected a curated local catalog, the existing quality-and-permitted-
-views ranking policy, and a fixed maximum of five videos. The profile view intentionally bypasses only the daily per-speaker diversity
-cap; all other eligibility, permission, recency and category constraints
-remain. The user later approved continuing beyond the thirty-day window into
-the available archive when needed to fill the five-item list.
+views ranking policy, and a fixed maximum of five videos. If the recent
+publication windows have too few qualifying videos, search older archive
+records in descending recency. The profile view intentionally bypasses only
+the daily per-speaker diversity cap; all other eligibility, permission and
+category constraints remain.
