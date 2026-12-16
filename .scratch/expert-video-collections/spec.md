@@ -11,7 +11,7 @@ expert-specific ranking.
 
 ## User outcome
 
-From an Experts directory, a reader can select any of the eight named experts
+From an Experts directory, a reader can select any of the eighteen named experts
 and browse that expert's up-to-five recent, quality-eligible YouTube videos.
 The order follows the existing editorial ranking policy. The reader can use
 the current keyword and topic filters, then watch a selected video in the
@@ -19,7 +19,7 @@ existing in-app player.
 
 ## Approved scope
 
--   Experts: Matt Pocock, Andrej Karpathy, Dex Horthy, Harrison Chase, Simon
+- Experts: Matt Pocock, Andrej Karpathy, Dex Horthy, Harrison Chase, Simon
   Willison, Lydia Hallie, Andrew Ng, Chip Huyen, swyx, Armin Ronacher, Kent C.
   Dodds, Barry Zhang, Mario Zechner, Jeremy Howard, Sebastian Raschka, Jim Fan,
   François Chollet and Ilya Sutskever.
@@ -28,11 +28,13 @@ existing in-app player.
 - Use only verified, source-linked metadata and original public view counts
   where that use is permitted. Do not invent counts, dates, selection evidence
   or content summaries.
-- Reuse the daily editorial eligibility gate and the seven-, fourteen- and
-  thirty-day publication windows. Rank eligible videos using unmodified public
-  view counts where permitted, with deterministic publication-date and title
-  tie-breakers. Apply the four-per-primary-category cap. The two-per-speaker
-  edition cap does not apply to a page explicitly focused on one expert.
+- Reuse the daily editorial eligibility gate and publication-window order:
+  start with seven days, widen to fourteen and thirty days, then continue into
+  older available archive windows if fewer than five qualify. Within each
+  window, rank eligible videos by unmodified public view counts where
+  permitted, with deterministic publication-date and title tie-breakers. Apply
+  the four-per-primary-category cap. The two-per-speaker edition cap does not
+  apply to a page explicitly focused on one expert.
 - Show at most five videos per expert. If fewer than five verifiable,
   eligible videos are available, show the shorter list and its real count;
   never pad the list.
@@ -68,6 +70,7 @@ existing in-app player.
 ## Decisions
 
 The user selected a curated local catalog, the existing quality-and-permitted-
-views ranking policy, and a fixed maximum of five videos. The profile view
-intentionally bypasses only the daily per-speaker diversity cap; all other
-eligibility, permission, recency and category constraints remain.
+views ranking policy, and a fixed maximum of five videos. The profile view intentionally bypasses only the daily per-speaker diversity
+cap; all other eligibility, permission, recency and category constraints
+remain. The user later approved continuing beyond the thirty-day window into
+the available archive when needed to fill the five-item list.
