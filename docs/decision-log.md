@@ -123,5 +123,6 @@ The approved [specification](../.scratch/local-daily-edition/spec.md) and [13 lo
 | ID | Status | Decision |
 | --- | --- | --- |
 | Q71 | Accepted | Add an offline, locally curated directory for Matt Pocock, Andrej Karpathy, Dex Horthy, Harrison Chase, Simon Willison, Lydia Hallie, Andrew Ng, Chip Huyen, swyx, Armin Ronacher, Kent C. Dodds, Barry Zhang, Mario Zechner, Jeremy Howard, Sebastian Raschka, Jim Fan, François Chollet and Ilya Sutskever. Show up to five recent, quality-eligible videos per expert, using permitted original view counts and prioritizing the 7/14/30-day windows before widening to older archive records as needed. Preserve the category cap; bypass the per-speaker cap only in a page focused on that speaker. Use existing keyword/topic filters and the official player. Do not add live API discovery, transcript access or profile images. If supply or permission is insufficient, show fewer results rather than fabricate data. |
+| Q72 | Accepted | When permitted public view counts cannot be verified, rank the entire expert collection newest-first by verified publication date and clearly label the ranking basis. Do not mix ranking methods or fabricate view counts. |
 
 [Documentation index](dataquor-ai-radar.md) · [Glossary](../GLOSSARY.md)

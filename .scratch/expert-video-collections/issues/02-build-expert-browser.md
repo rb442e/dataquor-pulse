@@ -10,8 +10,9 @@ uses the curated catalog, current filters and in-app player.
 - [ ] Add an accessible Experts navigation entry and directory showing the
   eighteen requested experts and their expertise.
 - [ ] Selecting an expert opens a shareable profile route with the actual count
-  and up to five videos in catalog ranking order. Unknown profiles do not fall
-  back to the full Featured collection.
+  and up to five videos in catalog ranking order, with the ranking basis
+  identified. Unknown profiles do not fall back to the full Featured
+  collection.
 - [ ] Reuse keyword and topic filters within the selected expert's results;
   preserve expert, query and category in links and browser history.
 - [ ] Opening a result uses the existing single in-app player and related-video

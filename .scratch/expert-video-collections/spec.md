@@ -31,9 +31,12 @@ existing in-app player.
 - Reuse the daily editorial eligibility gate. Prefer seven-, fourteen- and
   thirty-day publication windows in order, then widen to older archive records
   as needed. Rank eligible videos using unmodified public view counts where
-  permitted, with deterministic publication-date and title tie-breakers. Apply
-  the four-per-primary-category cap. The two-per-speaker edition cap does not
-  apply to a page explicitly focused on one expert.
+  permitted, with deterministic publication-date and title tie-breakers. If
+  permitted view counts cannot be verified for the expert's eligible results,
+  rank the entire collection newest-first by publication date, then title, and
+  label the ranking basis; do not mix ranking methods within a collection.
+  Apply the four-per-primary-category cap. The two-per-speaker edition cap
+  does not apply to a page explicitly focused on one expert.
 - Show at most five videos per expert. If fewer than five verifiable,
   eligible videos are available, show the shorter list and its real count;
   never pad the list.
@@ -69,7 +72,9 @@ existing in-app player.
 ## Decisions
 
 The user selected a curated local catalog, the existing quality-and-permitted-
-views ranking policy, and a fixed maximum of five videos. If the recent
+views ranking policy, and a fixed maximum of five videos. If permitted view
+counts cannot be verified, rank the entire expert collection newest-first,
+label the basis and do not invent counts or mix ranking methods. If the recent
 publication windows have too few qualifying videos, search older archive
 records in descending recency. The profile view intentionally bypasses only
 the daily per-speaker diversity cap; all other eligibility, permission and
