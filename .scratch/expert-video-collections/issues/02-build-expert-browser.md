@@ -1,0 +1,22 @@
+# 02: Build the expert browser
+
+**What to build:** Add an Experts directory and per-expert results view that
+uses the curated catalog, current filters and in-app player.
+
+**Blocked by:** 01 Curate ranked expert videos
+
+**Status:** ready-for-agent
+
+- [ ] Add an accessible Experts navigation entry and directory showing the
+  eight requested experts and their expertise.
+- [ ] Selecting an expert opens a shareable profile route with the actual count
+  and up to five videos in catalog ranking order. Unknown profiles do not fall
+  back to the full Featured collection.
+- [ ] Reuse keyword and topic filters within the selected expert's results;
+  preserve expert, query and category in links and browser history.
+- [ ] Opening a result uses the existing single in-app player and related-video
+  list. Back navigation restores the selected expert and filters.
+- [ ] Verify desktop and mobile layouts, keyboard navigation, empty/short
+  results, and the route with focused Playwright tests.
+
+## Comments

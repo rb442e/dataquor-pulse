@@ -118,4 +118,10 @@ The approved [specification](../.scratch/local-daily-edition/spec.md) and [13 lo
 - [Modular monolith and PostgreSQL](adr/0002-modular-monolith.md)
 - [Permission and cost requirements](adr/0003-rights-and-cost.md)
 
+## Round 7 - Expert video collections
+
+| ID | Status | Decision |
+| --- | --- | --- |
+| Q71 | Accepted | Add an offline, locally curated directory for Matt Pocock, Andrej Karpathy, Dex Horthy, Harrison Chase, Simon Willison, Lydia Hallie, Andrew Ng and Chip Huyen. Show up to five recent, quality-eligible videos per expert, using permitted original view counts and the existing 7/14/30-day windows. Preserve the category cap; bypass the per-speaker cap only in a page focused on that speaker. Use existing keyword/topic filters and the official player. Do not add live API discovery, transcript access or profile images. If supply or permission is insufficient, show fewer results rather than fabricate data. |
+
 [Documentation index](dataquor-ai-radar.md) · [Glossary](../GLOSSARY.md)
