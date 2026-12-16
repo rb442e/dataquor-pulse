@@ -19,8 +19,10 @@ existing in-app player.
 
 ## Approved scope
 
-- Experts: Matt Pocock, Andrej Karpathy, Dex Horthy, Harrison Chase, Simon
-  Willison, Lydia Hallie, Andrew Ng and Chip Huyen.
+-   Experts: Matt Pocock, Andrej Karpathy, Dex Horthy, Harrison Chase, Simon
+  Willison, Lydia Hallie, Andrew Ng, Chip Huyen, swyx, Armin Ronacher, Kent C.
+  Dodds, Barry Zhang, Mario Zechner, Jeremy Howard, Sebastian Raschka, Jim Fan,
+  François Chollet and Ilya Sutskever.
 - Maintain an offline, locally curated catalog. Do not add live YouTube API
   discovery or require credentials.
 - Use only verified, source-linked metadata and original public view counts
@@ -43,7 +45,8 @@ existing in-app player.
 
 ## Acceptance journey
 
-1. Open Experts and see all eight named profiles and their areas of expertise.
+1. Open Experts and see all eighteen named profiles and their areas of
+   expertise.
 2. Select an expert and see at most five videos in the accepted ranking order,
    with the actual number available.
 3. Filter that expert's results by a keyword or topic; clearing filters restores

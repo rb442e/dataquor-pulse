@@ -8,7 +8,7 @@ uses the curated catalog, current filters and in-app player.
 **Status:** ready-for-agent
 
 - [ ] Add an accessible Experts navigation entry and directory showing the
-  eight requested experts and their expertise.
+  eighteen requested experts and their expertise.
 - [ ] Selecting an expert opens a shareable profile route with the actual count
   and up to five videos in catalog ranking order. Unknown profiles do not fall
   back to the full Featured collection.

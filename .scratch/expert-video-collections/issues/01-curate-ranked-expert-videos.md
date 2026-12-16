@@ -7,7 +7,7 @@ selection logic for each expert's most recent eligible videos.
 
 **Status:** ready-for-agent
 
-- [ ] Define the eight requested expert profiles and source-linked video
+- [ ] Define the eighteen requested expert profiles and source-linked video
   records. Verify title, speaker, uploader, video ID, publication date,
   duration, primary category and permitted original view count from primary
   sources; record evidence in a research note.
