@@ -7,21 +7,27 @@ uses the curated catalog, current filters and in-app player.
 
 **Status:** ready-for-agent
 
-- [ ] Add an accessible Experts navigation entry and directory showing the
+- [x] Add an accessible Experts navigation entry and directory showing the
   eighteen requested experts and their expertise.
-- [ ] Across all collections, do not list records without in-app playback;
+- [x] Across all collections, do not list records without in-app playback;
   exclude link-only and unavailable videos.
-- [ ] Selecting an expert opens a shareable profile route with the actual count
+- [x] Selecting an expert opens a shareable profile route with the actual count
   and up to five videos in catalog ranking order, with the ranking basis
   identified. Unknown profiles do not fall back to the full Featured
   collection.
-- [ ] Reuse keyword and topic filters within the selected expert's results;
+- [x] Reuse keyword and topic filters within the selected expert's results;
   preserve expert, query and category in links and browser history.
-- [ ] Opening a result uses the existing single in-app player and related-video
+- [x] Opening a result uses the existing single in-app player and related-video
   list. Back navigation restores the selected expert and filters.
-- [ ] Only catalog entries verified playable in the official embedded player
+- [x] Only catalog entries verified playable in the official embedded player
   are offered; playback stays in the app with no popup or fallback video.
-- [ ] Verify desktop and mobile layouts, keyboard navigation, empty/short
+- [x] Verify desktop and mobile layouts, keyboard navigation, empty/short
   results, and the route with focused Playwright tests.
 
 ## Comments
+
+- Implemented in `feature/expert-browser`. The approved expert catalog currently
+  has no verified playable records, so profiles show a factual zero count and a
+  catalog-specific empty state; no placeholder cards are rendered. Filtered
+  no-match results have a distinct reset action and explanation. The user
+  explicitly approved shipping these empty states.

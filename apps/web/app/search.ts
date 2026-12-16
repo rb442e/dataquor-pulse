@@ -2,6 +2,7 @@ import type { Talk } from "../../../packages/edition";
 
 export type CollectionFilters = {
   samples: boolean;
+  expertId?: string;
   query?: string;
   category?: string;
   watch?: number;
@@ -9,17 +10,19 @@ export type CollectionFilters = {
 
 export function collectionHref({
   samples,
+  expertId,
   query,
   category,
   watch,
 }: CollectionFilters) {
   const params = new URLSearchParams();
-  if (samples) params.set("view", "samples");
+  if (!expertId && samples) params.set("view", "samples");
   if (query?.trim()) params.set("q", query.trim());
   if (category) params.set("category", category);
   if (watch !== undefined) params.set("watch", String(watch));
   const search = params.toString();
-  return search ? `/?${search}` : "/";
+  const path = expertId ? `/experts/${encodeURIComponent(expertId)}` : "/";
+  return search ? `${path}?${search}` : path;
 }
 
 export function hasAppPlayback(talk: Talk) {

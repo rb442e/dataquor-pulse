@@ -58,6 +58,7 @@ export function WatchPage({
   talks,
   selectedIndex,
   samples,
+  expertId,
   topics,
   query,
   category,
@@ -65,12 +66,13 @@ export function WatchPage({
   talks: Talk[];
   selectedIndex: number;
   samples: boolean;
+  expertId?: string;
   topics: string[];
   query?: string;
   category?: string;
 }) {
   const talk = talks[selectedIndex];
-  const backHref = collectionHref({ samples, query, category });
+  const backHref = collectionHref({ samples, expertId, query, category });
   const recommendations = talks
     .map((item, index) => ({ talk: item, index }))
     .filter(({ index }) => index !== selectedIndex);
@@ -82,11 +84,14 @@ export function WatchPage({
         query={query}
         view={samples ? "samples" : undefined}
         category={category}
+        expertId={expertId}
+        inExperts={Boolean(expertId)}
       />
       <main className="watch-page">
         <TopicChips
           topics={topics}
           samples={samples}
+          expertId={expertId}
           query={query}
           category={category}
         />
@@ -106,7 +111,7 @@ export function WatchPage({
         </nav>
         <Link className="back-to-list" href={backHref}>
           <ArrowLeft size={16} aria-hidden />
-          Back to talks
+          {expertId ? "Back to expert videos" : "Back to talks"}
         </Link>
         <div className="watch-layout">
           <section className="watch-content" aria-labelledby="watch-title">
@@ -160,6 +165,7 @@ export function WatchPage({
                     talk={item}
                     href={collectionHref({
                       samples,
+                      expertId,
                       query,
                       category,
                       watch: index,

@@ -8,10 +8,14 @@ export async function AppHeader({
   query,
   view,
   category,
+  expertId,
+  inExperts = false,
 }: {
   query?: string;
   view?: string;
   category?: string;
+  expertId?: string;
+  inExperts?: boolean;
 }) {
   const theme = (await cookies()).get("theme")?.value;
 
@@ -26,8 +30,16 @@ export async function AppHeader({
           <Radar aria-hidden size={29} strokeWidth={2.2} />
           Dataquor <span>AI Radar</span>
         </Link>
-        <SearchBar query={query} view={view} category={category} />
+        <SearchBar
+          query={query}
+          view={view}
+          category={category}
+          action={expertId ? `/experts/${expertId}` : undefined}
+        />
         <div className="header-actions">
+          <Link href="/experts" aria-current={inExperts ? "page" : undefined}>
+            Experts
+          </Link>
           <ThemePicker
             initial={theme === "Light" || theme === "Dark" ? theme : "System"}
           />

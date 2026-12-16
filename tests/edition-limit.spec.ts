@@ -41,7 +41,10 @@ test("daily editions honor the configured video limit", async ({ page }) => {
       .where(eq(testEditions.day, day));
     expect(stored[0].talks).toHaveLength(dailyEditionLimit);
     await page.goto("/?view=samples");
-    await expect(page.getByRole("article")).toHaveCount(dailyEditionLimit);
+    await expect(page.getByRole("article")).toHaveCount(0);
+    await expect(
+      page.getByRole("heading", { name: "No playable videos" }),
+    ).toBeVisible();
   } finally {
     if (hadOriginal) {
       await db

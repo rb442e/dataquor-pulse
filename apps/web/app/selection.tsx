@@ -14,7 +14,7 @@ export function Selection({ talk, href }: { talk: Talk; href: string }) {
             {talk.title}
           </Link>
         </h2>
-        <p>{talk.description}</p>
+        {talk.description && <p>{talk.description}</p>}
       </div>
       <div className="details flex items-center flex-wrap">
         <strong>{talk.speaker}</strong>

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { featured } from "../apps/web/app/featured";
 
-test("header search filters talks and keeps the selected collection", async ({
+test("header search keeps the selected collection without showing unplayable talks", async ({
   page,
 }) => {
   await page.goto("/?view=samples");
@@ -13,21 +13,10 @@ test("header search filters talks and keeps the selected collection", async ({
   await expect(page).toHaveURL(/view=samples/);
   await expect(page).toHaveURL(/q=Mira(?:\+|%20)Chen/);
   await expect(search).toHaveValue("Mira Chen");
-  await expect(page.getByRole("article")).toHaveCount(1);
-  await expect(page.getByRole("article")).toContainText(
-    "Building agents that recover from failure",
-  );
-
-  await page
-    .getByRole("link", {
-      name: "Building agents that recover from failure",
-      exact: true,
-    })
-    .click();
-  await expect(page).toHaveURL(/watch=0/);
+  await expect(page.getByRole("article")).toHaveCount(0);
   await expect(
-    page.getByRole("searchbox", { name: "Search talks" }),
-  ).toHaveValue("Mira Chen");
+    page.getByRole("heading", { name: "No playable videos" }),
+  ).toBeVisible();
 });
 
 test("topic chips filter a collection and search reports no matches", async ({

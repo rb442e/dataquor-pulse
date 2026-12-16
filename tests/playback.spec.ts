@@ -78,7 +78,7 @@ test("a selected talk opens one player beside related videos", async ({
     .toBe(375);
 });
 
-test("offline samples play one local video with related talks beside it", async ({
+test("offline samples omit persisted records without in-app playback", async ({
   page,
 }) => {
   const youtubeRequests: string[] = [];
@@ -88,28 +88,13 @@ test("offline samples play one local video with related talks beside it", async 
     }
   });
   await page.goto("/?view=samples");
-  await page
-    .getByRole("link", {
-      name: "Building agents that recover from failure",
-      exact: true,
-    })
-    .click();
 
-  await expect(page.locator(".watch-player video")).toBeVisible();
+  await expect(page.getByRole("article")).toHaveCount(0);
+  await expect(page.locator(".watch-player video")).toHaveCount(0);
+  await expect(page.locator(".watch-player iframe")).toHaveCount(0);
   await expect(
-    page.getByRole("complementary", { name: "Related videos" }),
+    page.getByRole("heading", { name: "No playable videos" }),
   ).toBeVisible();
-  await expect(
-    page.locator(".watch-layout iframe, .watch-layout video"),
-  ).toHaveCount(1);
-  await expect
-    .poll(() =>
-      page
-        .locator(".watch-player video")
-        .evaluate((video) => (video as HTMLVideoElement).currentTime),
-    )
-    .toBeGreaterThan(0);
-  await expect(page.locator(".watch-player video")).toHaveCount(1);
   expect(youtubeRequests).toEqual([]);
 });
 
@@ -124,7 +109,10 @@ test("collections omit videos without in-app playback", async ({ page }) => {
       presented: "2025-10-20",
     },
     { ...talks[1], playback: { kind: "unavailable" as const } },
-    talks[2],
+    {
+      ...talks[2],
+      playback: { kind: "local" as const, src: "/graph.webm" },
+    },
   ];
   try {
     await db.update(testEditions).set({ talks: editionTalks }).where(day);

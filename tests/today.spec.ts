@@ -4,7 +4,7 @@ import { testEditions as editions } from "../packages/database/editions";
 import { talks } from "../scripts/fixtures";
 import AxeBuilder from "@axe-core/playwright";
 
-test("Today shows the persisted edition in publication order after reload", async ({
+test("Today omits persisted talks without in-app playback after reload", async ({
   page,
 }) => {
   await page.goto("/?view=samples");
@@ -15,21 +15,11 @@ test("Today shows the persisted edition in publication order after reload", asyn
   await expect(page.getByText("Tuesday, December 15, 2026")).toBeVisible({
     timeout: 2000,
   });
-  await expect(page.getByText("5 videos", { exact: true })).toBeVisible();
-  const talks = page.getByRole("article");
-  await expect(talks).toHaveCount(5);
-  const first = talks.first();
-  for (const detail of [
-    "Building agents that recover from failure",
-    "Mira Chen",
-    "Systems Forum",
-    "24:18",
-    "12,480 views",
-    "Retry failed tool calls",
-  ]) {
-    await expect(first).toContainText(detail);
-  }
-  await expect(first.locator("img")).toBeVisible();
+  await expect(page.getByText("0 videos", { exact: true })).toBeVisible();
+  await expect(page.getByRole("article")).toHaveCount(0);
+  await expect(
+    page.getByRole("heading", { name: "No playable videos" }),
+  ).toBeVisible();
 });
 
 test("an unpublished day stays distinct from a published edition with zero talks", async ({
@@ -83,6 +73,8 @@ test("the responsive reader follows system colors and remembers a keyboard overr
   ).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "Search" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Experts" })).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("radio", { name: "System" })).toBeFocused();
   await page.keyboard.press("ArrowRight");

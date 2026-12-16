@@ -1,5 +1,5 @@
 import { CalendarDays, Layers } from "lucide-react";
-import { today, type Talk } from "../../../packages/edition";
+import { today } from "../../../packages/edition";
 
 import { Selection } from "./selection";
 import { featured } from "./featured";
@@ -7,14 +7,6 @@ import { WatchPage } from "./watch-page";
 import { TopicChips } from "./topic-chips";
 import { collectionHref, filterTalks, hasAppPlayback } from "./search";
 import { AppHeader } from "./app-header";
-
-function sampleTalk(talk: Talk): Talk {
-  if (talk.playback || !talk.thumbnail) return talk;
-  return {
-    ...talk,
-    playback: { kind: "local", src: talk.thumbnail.replace(".svg", ".webm") },
-  };
-}
 
 export default async function Today({
   searchParams,
@@ -36,7 +28,7 @@ export default async function Today({
   });
   if (!response.ok) throw new Error("Edition unavailable");
   const { day, talks: edition } = today.parse(await response.json());
-  const candidates = samples ? edition?.map(sampleTalk) : featured;
+  const candidates = samples ? edition : featured;
   const talks = candidates?.filter(hasAppPlayback);
   const topics = [...new Set(talks?.map((talk) => talk.category) ?? [])];
   const visibleTalks = talks ? filterTalks(talks, query, category) : undefined;
