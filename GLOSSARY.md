@@ -41,8 +41,8 @@ The main technical subject of a **candidate**, used to count its contribution to
 _Avoid_ tag
 
 **Daily edition**  
-The shared selection of up to 15 videos for one editorial day across all categories.
-_Avoid_ global top 15, personalized feed
+The shared selection of up to a configured number of videos for one editorial day across all categories (30 by default).
+_Avoid_ global top N, personalized feed
 
 **Technical brief**  
 An evidence-based account of the problem, audience, prerequisites and lessons of a **presentation**.

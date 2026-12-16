@@ -10,7 +10,7 @@ Global AI Engineering Intelligence
 
 ## Daily AI Engineering Digest
 
-This sample lists seven AI Engineer talks by reported YouTube views. Counts are rounded snapshots. The sample does not establish a global daily top 15.
+This sample lists seven AI Engineer talks by reported YouTube views. Counts are rounded snapshots. The sample does not establish a global daily top N.
 
 **All Code Is Slop (Except Mine)**  
 Software engineering practices in the era of AI-generated code.  

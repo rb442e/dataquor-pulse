@@ -1,6 +1,6 @@
 # AI knowledge categories
 
-Each daily edition contains up to 15 videos across all categories combined. Assign one primary category for the [four-video category limit](daily-ranking.md). Additional topic labels support search and discovery.
+Each daily edition contains up to the configured limit across all categories combined (30 by default). Assign one primary category for the [four-video category limit](daily-ranking.md). Additional topic labels support search and discovery.
 
 | Category | Technical coverage |
 | --- | --- |

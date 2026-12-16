@@ -4,7 +4,11 @@
     "dev": {
       "cache": false,
       "persistent": true,
-      "env": ["DATABASE_URL", "NEXT_TELEMETRY_DISABLED"]
+      "env": [
+        "DATABASE_URL",
+        "NEXT_TELEMETRY_DISABLED",
+        "RADAR_DAILY_EDITION_LIMIT"
+      ]
     }
   }
 }

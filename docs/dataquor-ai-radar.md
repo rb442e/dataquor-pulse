@@ -2,7 +2,7 @@
 
 *Stay Ahead of AI Engineering.*
 
-Dataquor AI Radar helps practicing AI engineers, software architects and senior developers decide which technical talks are worth watching today. It selects **up to 15 videos per day** across all topics. Technical quality comes first. Popularity orders eligible talks where permitted.
+Dataquor AI Radar helps practicing AI engineers, software architects and senior developers decide which technical talks are worth watching today. It selects up to the configured daily limit across all topics (30 by default). Technical quality comes first. Popularity orders eligible talks where permitted.
 
 The first version runs in **one local environment**, uses **Ollama only** and requires **free, authorized use** of tools and content. These documents describe the intended product. The [local seeded reader](../README.md) is implemented. Live discovery and editorial processing remain planned.
 

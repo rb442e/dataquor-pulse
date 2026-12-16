@@ -1,77 +1,151 @@
-import { CalendarDays, Eye, Layers } from "lucide-react";
+import { CalendarDays, Layers } from "lucide-react";
 import { today, type Talk } from "../../../packages/edition";
 
-function Selection({ talk }: { talk: Talk }) {
-  return (
-    <article>
-      <div className="copy">
-        <div className="category">{talk.category}</div>
-        <h2>{talk.title}</h2>
-        <p>{talk.description}</p>
-      </div>
-      <div className="details flex items-center flex-wrap">
-        <strong>{talk.speaker}</strong>
-        <span>{talk.event}</span>
-        {talk.views !== null && (
-          <span className="views inline-flex items-center">
-            <Eye size={14} aria-hidden />
-            {talk.views.toLocaleString("en-US")} views
-          </span>
-        )}
-      </div>
-      <div className="cover relative">
-        {talk.thumbnail && (
-          <img src={talk.thumbnail} width="384" height="216" alt="" />
-        )}
-        <span>{talk.duration}</span>
-      </div>
-    </article>
-  );
+import { Selection } from "./selection";
+import { featured } from "./featured";
+import { WatchPage } from "./watch-page";
+import { TopicChips } from "./topic-chips";
+import { collectionHref, filterTalks } from "./search";
+import { AppHeader } from "./app-header";
+
+function sampleTalk(talk: Talk): Talk {
+  if (talk.playback || !talk.thumbnail) return talk;
+  return {
+    ...talk,
+    playback: { kind: "local", src: talk.thumbnail.replace(".svg", ".webm") },
+  };
 }
 
-export default async function Today() {
+export default async function Today({
+  searchParams,
+}: {
+  searchParams: Promise<{
+    view?: string;
+    watch?: string;
+    q?: string;
+    category?: string;
+  }>;
+}) {
+  const params = await searchParams;
+  const samples = params.view === "samples";
+  const query = params.q?.trim() || undefined;
+  const category = params.category || undefined;
   const origin = process.env.RADAR_API ?? "http://127.0.0.1:4040";
   const response = await fetch(`${origin}/editions/today`, {
     cache: "no-store",
   });
   if (!response.ok) throw new Error("Edition unavailable");
-  const { day, talks } = today.parse(await response.json());
+  const { day, talks: edition } = today.parse(await response.json());
+  const talks = samples ? edition?.map(sampleTalk) : featured;
+  const topics = [...new Set(talks?.map((talk) => talk.category) ?? [])];
+  const visibleTalks = talks ? filterTalks(talks, query, category) : undefined;
+  const selectedIndex =
+    params.watch && /^\d+$/.test(params.watch) ? Number(params.watch) : -1;
+  if (
+    talks &&
+    Number.isSafeInteger(selectedIndex) &&
+    selectedIndex >= 0 &&
+    selectedIndex < talks.length
+  ) {
+    return (
+      <WatchPage
+        talks={talks}
+        selectedIndex={selectedIndex}
+        samples={samples}
+        topics={topics}
+        query={query}
+        category={category}
+      />
+    );
+  }
   return (
-    <main className="wrap">
-      <div className="intro flex items-end justify-between">
-        <div>
-          <div className="flex items-center gap-3">
-            <h1>Today</h1>
-            <span className="sample">Sample edition</span>
+    <>
+      <AppHeader
+        query={query}
+        view={samples ? "samples" : undefined}
+        category={category}
+      />
+      <main className="wrap">
+        <TopicChips
+          topics={topics}
+          samples={samples}
+          query={query}
+          category={category}
+        />
+        <nav aria-label="Video collections">
+          <a
+            href={collectionHref({ samples: false, query, category })}
+            aria-current={!samples ? "page" : undefined}
+          >
+            Featured talks
+          </a>
+          <a
+            href={collectionHref({ samples: true, query, category })}
+            aria-current={samples ? "page" : undefined}
+          >
+            Offline samples
+          </a>
+        </nav>
+        <div className="intro flex items-end justify-between">
+          <div>
+            <div className="flex items-center gap-3">
+              <h1>
+                {query
+                  ? "Search results"
+                  : samples
+                    ? "Today"
+                    : "Featured talks"}
+              </h1>
+              {samples && <span className="sample">Sample edition</span>}
+            </div>
+            {samples ? (
+              <time dateTime={day} className="flex items-center gap-2">
+                <CalendarDays size={16} aria-hidden />
+                {new Date(day).toLocaleDateString("en-US", {
+                  timeZone: "UTC",
+                  dateStyle: "full",
+                })}
+              </time>
+            ) : (
+              <p className="subtitle">
+                {query
+                  ? `Results for "${query}"`
+                  : "From the AI Engineer archive"}
+              </p>
+            )}
           </div>
-          <time dateTime={day} className="flex items-center gap-2">
-            <CalendarDays size={16} aria-hidden />
-            {new Date(day).toLocaleDateString("en-US", {
-              timeZone: "UTC",
-              dateStyle: "full",
-            })}
-          </time>
+          {visibleTalks && (
+            <span className="count flex items-center gap-2">
+              <Layers aria-hidden size={16} />
+              {visibleTalks.length}{" "}
+              {visibleTalks.length === 1 ? "video" : "videos"}
+            </span>
+          )}
         </div>
-        {talks && (
-          <span className="count flex items-center gap-2">
-            <Layers aria-hidden size={16} />
-            {talks.length} {talks.length === 1 ? "video" : "videos"}
-          </span>
+        {!talks?.length && (
+          <section>
+            <h2>{talks ? "No selections today" : "Awaiting publication"}</h2>
+            <p>
+              {talks
+                ? "No talks qualified for this edition."
+                : "Today's edition hasn't been published yet."}
+            </p>
+          </section>
         )}
-      </div>
-      {!talks?.length && (
-        <section>
-          <h2>{talks ? "No selections today" : "Awaiting publication"}</h2>
-          <p>
-            {talks
-              ? "No talks qualified for this edition."
-              : "Today's edition hasn't been published yet."}
-          </p>
-        </section>
-      )}
-      {talks?.map((talk, i) => (
-        <Selection key={i} talk={talk} />
-      ))}
-    </main>
+        {talks && talks.length > 0 && visibleTalks?.length === 0 && (
+          <section>
+            <h2>No talks found</h2>
+            <p>Try a different search or topic.</p>
+          </section>
+        )}
+        {visibleTalks?.map(({ talk, index }) => (
+          <Selection
+            key={index}
+            talk={talk}
+            href={collectionHref({ samples, query, category, watch: index })}
+          />
+        ))}
+      </main>
+    </>
   );
 }

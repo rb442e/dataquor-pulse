@@ -1,0 +1,38 @@
+import { cookies } from "next/headers";
+import Link from "next/link";
+import { Radar } from "lucide-react";
+import { SearchBar } from "./search-bar";
+import { ThemePicker } from "./theme-picker";
+
+export async function AppHeader({
+  query,
+  view,
+  category,
+}: {
+  query?: string;
+  view?: string;
+  category?: string;
+}) {
+  const theme = (await cookies()).get("theme")?.value;
+
+  return (
+    <header>
+      <div className="wrap header-inner">
+        <Link
+          href="/"
+          className="brand flex items-center"
+          aria-label="Dataquor AI Radar home"
+        >
+          <Radar aria-hidden size={29} strokeWidth={2.2} />
+          Dataquor <span>AI Radar</span>
+        </Link>
+        <SearchBar query={query} view={view} category={category} />
+        <div className="header-actions">
+          <ThemePicker
+            initial={theme === "Light" || theme === "Dark" ? theme : "System"}
+          />
+        </div>
+      </div>
+    </header>
+  );
+}

@@ -13,6 +13,8 @@ Use Node 22 and pnpm 10. The launcher looks for project-local pnpm, then pnpm on
 
 Visit [Today](http://127.0.0.1:3000). The API runs on loopback port 4040. Stop the reader and API with Ctrl+C. Setup and startup both apply the idempotent migration and insert today's sample in US Eastern time only if that date has no edition. The reader distinguishes a published empty selection from a missing edition.
 
+Set `RADAR_DAILY_EDITION_LIMIT` to a positive integer to change the maximum number of videos in a daily edition; it defaults to `30`. Set the same value for the reader and API. For example: `RADAR_DAILY_EDITION_LIMIT=40 ./pnpmw dev`.
+
 ### Database options
 
 - Default on a fresh checkout: Compose starts PostgreSQL 17 with pgvector on loopback port 55439. Stop with `docker compose stop database`. The volume persists.

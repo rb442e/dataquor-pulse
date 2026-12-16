@@ -7,7 +7,7 @@ import AxeBuilder from "@axe-core/playwright";
 test("Today shows the persisted edition in publication order after reload", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?view=samples");
   await page.reload();
   await expect(
     page.getByRole("heading", { name: "Today", exact: true }),
@@ -39,7 +39,7 @@ test("an unpublished day stays distinct from a published edition with zero talks
   try {
     await db.delete(editions);
     await db.insert(editions).values({ day: "2026-12-14", talks });
-    await page.goto("/");
+    await page.goto("/?view=samples");
     await expect(page.getByText("Awaiting publication")).toBeVisible({
       timeout: 2000,
     });
@@ -68,11 +68,21 @@ test("the responsive reader follows system colors and remembers a keyboard overr
       external.push(req.url());
   });
   await page.emulateMedia({ colorScheme: "dark" });
-  await page.goto("/");
+  await page.goto("/?view=samples");
   await expect(page.locator("html")).toHaveCSS("color-scheme", "dark", {
     timeout: 2000,
   });
   await expect(page.getByRole("radio", { name: "System" })).toBeChecked();
+  await page.keyboard.press("Tab");
+  await expect(
+    page.getByRole("link", { name: "Dataquor AI Radar home" }),
+  ).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(
+    page.getByRole("searchbox", { name: "Search talks" }),
+  ).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Search" })).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("radio", { name: "System" })).toBeFocused();
   await page.keyboard.press("ArrowRight");

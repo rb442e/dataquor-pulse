@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx watch server.ts"
+    "dev": "tsx watch --exclude \"../../node_modules/**\" server.ts"
   },
   "dependencies": {
     "fastify": "^5",

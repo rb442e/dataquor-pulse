@@ -13,7 +13,7 @@ Recorded on December 15, 2026 from the six planning rounds. Question numbers pre
 | Q1 | Accepted | Serve practicing AI engineers, software architects and senior developers building production AI. Consider researchers and executives later. |
 | Q2 | Accepted | Help readers answer “What happened in AI engineering that deserves my attention today?” Save research time and surface useful techniques. |
 | Q3 | Accepted | Launch with videos only. Leave room for other formats later. Supporting evidence can come from other permitted materials. |
-| Q4 | Accepted | Publish up to 15 across all topics. Six qualifying videos make a complete edition. |
+| Q4 | Revised | Configure the maximum number published across all topics; default to 30. Six qualifying videos make a complete edition. The default was raised from 15 on December 15, 2026. |
 | Q5 | Accepted | Require technical quality before ranking by popularity. Use permitted original counts and avoid invented engagement metrics. |
 | Q6 | Accepted | Include vetted independent educators alongside official technical channels. |
 | Q7 | Accepted | Everyone sees the same edition. Filters and subsequent personalization leave that selection intact. |

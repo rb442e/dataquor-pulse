@@ -10,7 +10,7 @@ An editor needs to explain why a talk made the cut, correct a selection and prot
 
 ## Solution
 
-Build a local editorial workflow that turns a set of trusted YouTube sources into one shared, human-reviewed daily edition of up to 15 technical videos. On Today, a reader can scan the selection, inspect a talk, see a brief when evidence permits and watch at the source. Explore makes earlier selections searchable.
+Build a local editorial workflow that turns a set of trusted YouTube sources into one shared, human-reviewed daily edition of up to a configurable number of technical videos (30 by default). On Today, a reader can scan the selection, inspect a talk, see a brief when evidence permits and watch at the source. Explore makes earlier selections searchable.
 
 The first demonstration runs from seed data with no credentials. It must exercise collection, review, publication and reading through the same application used for permitted live discovery. A working demonstration never depends on external services. Live YouTube access has a separate permission and cost gate.
 
@@ -62,7 +62,7 @@ The first demonstration runs from seed data with no credentials. It must exercis
 - Restrict collection to approved, active sources. Apply deterministic exclusions first. Require evidence for the human review decision. Keep selection eligibility separate from permission to summarize. An unsupported brief must never be presented as an inference from a title.
 - Use only permitted inputs for classification, comparison, summaries and retrieval. Version prompts and evaluations. Cache only while allowed and invalidate stale inputs. Preserve citations or timestamps when available. Avoid sending material to hosted models.
 - Preserve a reviewable choice of the original complete presentation across duplicates. Review prior appearances. Use unmodified public views only where permitted, after the technical review. Do not derive a new engagement score.
-- Start with seven days of publication dates. Widen to 14 then 30 days as needed. Enforce at most 15 selections total, four per primary category and two per speaker. A shorter edition is valid. Keep the reasons for omissions inspectable.
+- Start with seven days of publication dates. Widen to 14 then 30 days as needed. Enforce the configured edition limit, four selections per primary category and two per speaker. A shorter edition is valid. Keep the reasons for omissions inspectable.
 - Publish a reviewed edition once per Eastern calendar day at 6 AM, including weekends, while the local process is running. Keep the selection stable until explicit correction or withdrawal. No automatic approval of unreviewed material. Recovery after downtime remains undecided.
 - Respect removal and refresh obligations across all projections, including cached briefs, search text and vectors. Keep only permitted audit information. Require a verified no-fee basis for live requests and a safe stop before paid usage.
 - Deliver the quality checks within each increment. Use strict typing, migrations, automated accessibility checks, logging and failure diagnostics. Keep CI within free allowances and avoid deployment steps.
@@ -77,7 +77,7 @@ There is no application test suite yet. Use the highest available boundary for e
 | --- | --- |
 | Unapproved channel or revoked permission | No prohibited fetch, inference, display or embedding occurs. |
 | Six acceptable talks after 30 days | Six appear. Rejected talks stay out despite higher views. |
-| Overfilled fixture | A 16th selection, fifth primary-category talk or third appearance by one speaker cannot violate a cap. |
+| Overfilled fixture | A selection above the configured limit, fifth primary-category talk or third appearance by one speaker cannot violate a cap. |
 | Scarce and duplicated material | A wider window admits eligible older uploads and retains a single complete version of a repeated presentation. |
 | Missing summary rights | An independently eligible listing remains factual, shows an unavailable brief and triggers no forbidden model request. |
 | Retry after interrupted collection or publication | No duplicate candidate, edition or visible membership. |
