@@ -111,6 +111,7 @@ export type ExpertVideoRecord = {
   metadataVerified: boolean;
   qualityEligible: boolean;
   rightsCleared: boolean;
+  publicWatchPageVerified: boolean;
   embeddedPlaybackVerified: boolean;
 };
 
@@ -122,7 +123,7 @@ export type ExpertVideoSelection = {
   rankingBasis: ExpertRankingBasis;
 };
 
-const maximumVideosPerExpert = 5;
+const maximumVideosPerExpert = 10;
 const maximumVideosPerCategory = 4;
 const videoIdPattern = /^[a-zA-Z0-9_-]{11}$/;
 const isoDatePattern = /^\d{4}-\d{2}-\d{2}$/;
@@ -155,33 +156,8 @@ export function selectExpertVideos(
       idCounts.get(record.videoId) === 1 &&
       isEligible(record, expert.name, asOf),
   );
-  const hasPermittedViews =
-    eligible.length > 0 &&
-    eligible.every(
-      (record) =>
-        record.viewsVerified &&
-        record.viewsPermitted &&
-        Number.isSafeInteger(record.views) &&
-        (record.views ?? -1) >= 0,
-    );
-  const rankingBasis: ExpertRankingBasis = hasPermittedViews
-    ? "permitted public views"
-    : "verified publication date";
-  const windows: ExpertVideoRecord[][] = [[], [], [], []];
-
-  for (const record of eligible) {
-    const published = parseDate(record.published);
-    if (published === undefined) continue;
-
-    const ageInDays = Math.floor((asOf - published) / 86_400_000);
-    const windowIndex =
-      ageInDays <= 7 ? 0 : ageInDays <= 14 ? 1 : ageInDays <= 30 ? 2 : 3;
-    windows[windowIndex].push(record);
-  }
-
-  const ordered = windows.flatMap((window) =>
-    window.sort((left, right) => compareVideos(left, right, rankingBasis)),
-  );
+  const rankingBasis: ExpertRankingBasis = "verified publication date";
+  const ordered = [...eligible].sort(compareVideos);
   const categoryCounts = new Map<string, number>();
   const videos: ExpertVideoRecord[] = [];
 
@@ -207,6 +183,7 @@ function isEligible(
     !record.metadataVerified ||
     !record.qualityEligible ||
     !record.rightsCleared ||
+    !record.publicWatchPageVerified ||
     !record.embeddedPlaybackVerified ||
     !record.title.trim() ||
     !record.uploader.trim() ||
@@ -248,13 +225,7 @@ function parseDate(date: string): number | undefined {
 function compareVideos(
   left: ExpertVideoRecord,
   right: ExpertVideoRecord,
-  rankingBasis: ExpertRankingBasis,
 ): number {
-  if (rankingBasis === "permitted public views") {
-    const viewDifference = (right.views ?? 0) - (left.views ?? 0);
-    if (viewDifference !== 0) return viewDifference;
-  }
-
   const dateDifference =
     Date.parse(`${right.published}T00:00:00.000Z`) -
     Date.parse(`${left.published}T00:00:00.000Z`);

@@ -26,6 +26,12 @@ _Avoid_ pick
 The date a source made a video public.
 _Avoid_ event date
 
+**Publication timestamp**
+
+The source-provided date and time a video was published. It can be shown in
+local time and used to calculate a relative age.
+_Avoid_ upload time when it is not the public release time
+
 **Presentation date**  
 The date a speaker delivered a **presentation**, when known.
 _Avoid_ upload date

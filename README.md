@@ -21,6 +21,26 @@ Set `RADAR_DAILY_EDITION_LIMIT` to a positive integer to change the maximum numb
 - To supply your own local database, export `DATABASE_URL` pointing to a dedicated development database before setup. The role must be able to create tables and a test schema. Never use a shared or production database.
 - On the original Apple Silicon workspace, a locally installed `@embedded-postgres/darwin-arm64` under `.local/node_modules` is detected automatically when no URL is set. It runs on a private Unix socket with storage under `.local/postgres`. Stop it with `.local/node_modules/@embedded-postgres/darwin-arm64/native/bin/pg_ctl -D .local/postgres stop`. This optional binary and its data are outside Git.
 
+### YouTube publication time and view count
+
+The reader can use the official YouTube Data API for publication timestamps
+and the selected video's current view count. Without a key, the reader stays
+playable and offline; it shows a setup notice instead of inventing metadata.
+Featured talks are sorted newest-first by publication timestamp, with older
+videos kept at the bottom.
+The app requests publication timestamps for curated video IDs and requests
+view statistics only for the video currently open in the player. It does not
+persist API responses or calculate comparisons.
+
+To configure a local key, run `./scripts/setup-youtube-api.sh`. The wizard
+stores it in the ignored `apps/web/.env.local`, never in the browser or CI.
+Google Cloud steps may change; the wizard links to the official console. Use
+only the default YouTube Data API quota, stop if the console requires paid
+billing, and do not request paid quota. `videos.list` costs one quota unit and
+accepts up to 50 IDs; the default allocation for most endpoints is 10,000
+units per day. Restart `./pnpmw dev` after setup. Browser tests explicitly run
+without a key and make no YouTube Data API calls.
+
 ## Verify
 
 Setup builds the reader for offline startup. Run `./pnpmw build` after web changes. Stop the development server before starting browser tests. macOS uses installed Chrome by default. On other platforms install Chromium with `./pnpmw exec playwright install chromium`. Set `PW_CHANNEL=chromium` to use Playwright Chromium on macOS.

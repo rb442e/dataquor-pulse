@@ -48,10 +48,13 @@ test("the directory and expert routes work at mobile width with keyboard input",
   await page.keyboard.press("Tab");
   await page.keyboard.press("Tab");
   await page.keyboard.press("Tab");
+  await expect(page.getByRole("radio", { name: "System" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Today" })).toBeFocused();
+  await page.keyboard.press("Tab");
   await expect(
     page.getByRole("link", { name: "Experts", exact: true }),
   ).toBeFocused();
-  await page.keyboard.press("Tab");
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: /Matt Pocock/ })).toBeFocused();
   await page.setViewportSize({ width: 320, height: 680 });
@@ -76,7 +79,7 @@ test("an expert profile reports its real count and ranking basis when empty", as
   ).toBeVisible();
   await expect(page.getByText("0 videos", { exact: true })).toBeVisible();
   await expect(
-    page.getByText("Ranked by verified publication date"),
+    page.getByText("Newest first by verified publication date"),
   ).toBeVisible();
   await expect(
     page.getByRole("heading", { name: "No verified playable videos" }),

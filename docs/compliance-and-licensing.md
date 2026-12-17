@@ -17,10 +17,20 @@ These are project requirements. They do not certify an integration, grant rights
 | --- | --- |
 | Discovery | Prefer the official YouTube Data API and trusted uploads or playlists within verified free quotas. A live key is optional for local development. |
 | Playback | Use the official player and source link. No unauthorized downloads, scraping or transcript extraction. |
-| Ranking | Only use original metrics for permitted purposes. Avoid proprietary scores derived from restricted API data. |
+| Metadata display | For known video IDs, request `snippet.publishedAt`; request `statistics.viewCount` only for the selected video. Do not scrape, persist counts, rank by views or compute cross-video metrics. |
+| API credentials | Keep the local API key server-side in ignored `apps/web/.env.local`. Never expose it to browser code, fixtures, CI or source control. |
+| Quota | Use only the default quota. Stop when exhausted; do not request paid quota or add a paid fallback. |
 | Analysis | Use only authorized evidence with locally licensed models through Ollama. Public visibility alone is insufficient evidence of reuse rights. |
 | Library | Refresh or delete data as required. Respect private or removed videos. Check retained copies, indexes and cached results too. |
 | Tooling | Check the license of each dependency, model and container runtime. Keep GitHub Actions within free allowances. |
+
+The local metadata lookup is deliberately request-time and non-persistent. It
+does not search for videos, combine or rank view counts, or keep a history of
+statistics. YouTube's current policies restrict aggregating API data and
+storing statistical data; obtain a compliance determination before changing
+this design or publicly distributing an API Client. Public distribution also
+requires the API client's terms/privacy-policy notices described in YouTube's
+Developer Policies.
 
 ## References for implementation review
 

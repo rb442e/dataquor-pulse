@@ -46,6 +46,20 @@ test("an unpublished day stays distinct from a published edition with zero talks
   }
 });
 
+test("desktop content aligns closely with the navigation", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+
+  const navigationRight = await page
+    .locator(".app-navigation")
+    .evaluate((navigation) => navigation.getBoundingClientRect().right);
+  const contentLeft = await page
+    .locator("main.wrap")
+    .evaluate((main) => main.getBoundingClientRect().left);
+
+  expect(contentLeft - navigationRight).toBeLessThanOrEqual(32);
+});
+
 test("the responsive reader follows system colors and remembers a keyboard override", async ({
   page,
 }, testInfo) => {
@@ -74,8 +88,13 @@ test("the responsive reader follows system colors and remembers a keyboard overr
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "Search" })).toBeFocused();
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("link", { name: "Experts" })).toBeFocused();
+  await expect(page.getByRole("radio", { name: "System" })).toBeFocused();
   await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Today" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Experts" })).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Shift+Tab");
   await expect(page.getByRole("radio", { name: "System" })).toBeFocused();
   await page.keyboard.press("ArrowRight");
   await expect(page.getByRole("radio", { name: "Light" })).toBeChecked();

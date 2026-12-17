@@ -19,7 +19,9 @@ The first demonstration runs from seed data with no credentials. It must exercis
 ### Reader
 
 1. As an engineer, I want to see the date of today's edition and its actual number of selections so that I know what is current.
-2. As a reader, I want a compact feed with titles, descriptions, speakers, events, durations and permitted thumbnails and views so that I can compare talks quickly.
+2. As a reader, I want a compact feed with titles, descriptions, speakers,
+   events, durations, permitted thumbnails and views, and relative publication
+   age below each video so that I can compare talks and see how recent they are.
 3. As a reader, I want a usable layout on mobile and desktop with a system theme and manual override so that I can scan it comfortably.
 4. As a reader, I want to distinguish presentation and publication dates so that an older recording is recognizable.
 5. As a reader, I want to see when an edition is pending or contains no selections so that old talks are never passed off as today's picks.
@@ -65,6 +67,7 @@ The first demonstration runs from seed data with no credentials. It must exercis
 - Start with seven days of publication dates. Widen to 14 then 30 days as needed. Enforce the configured edition limit, four selections per primary category and two per speaker. A shorter edition is valid. Keep the reasons for omissions inspectable.
 - Publish a reviewed edition once per Eastern calendar day at 6 AM, including weekends, while the local process is running. Keep the selection stable until explicit correction or withdrawal. No automatic approval of unreviewed material. Recovery after downtime remains undecided.
 - Respect removal and refresh obligations across all projections, including cached briefs, search text and vectors. Keep only permitted audit information. Require a verified no-fee basis for live requests and a safe stop before paid usage.
+- For already-curated YouTube IDs, request `snippet.publishedAt` at render time and show its local date/time plus relative age. Sort the Featured list newest-first by exact publication timestamp, falling back to date-only publication dates; keep undated videos last, preserve source order for ties, and retain older videos at the bottom. Request `statistics.viewCount` only for the video currently open in the player. Keep live search/discovery out of scope, do not persist API responses or compare counts, and preserve credential-free offline operation with a clear setup notice.
 - Deliver the quality checks within each increment. Use strict typing, migrations, automated accessibility checks, logging and failure diagnostics. Keep CI within free allowances and avoid deployment steps.
 
 ## Testing Decisions

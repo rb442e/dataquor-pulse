@@ -5,8 +5,15 @@ import { Selection } from "./selection";
 import { featured } from "./featured";
 import { WatchPage } from "./watch-page";
 import { TopicChips } from "./topic-chips";
-import { collectionHref, filterTalks, hasAppPlayback } from "./search";
+import {
+  collectionHref,
+  filterTalks,
+  hasAppPlayback,
+  sortTalksNewestFirst,
+} from "./search";
 import { AppHeader } from "./app-header";
+import { loadYoutubeMetadata } from "./youtube-metadata";
+import { YoutubeMetadataNotice } from "./video-metadata";
 
 export default async function Today({
   searchParams,
@@ -29,11 +36,47 @@ export default async function Today({
   if (!response.ok) throw new Error("Edition unavailable");
   const { day, talks: edition } = today.parse(await response.json());
   const candidates = samples ? edition : featured;
-  const talks = candidates?.filter(hasAppPlayback);
-  const topics = [...new Set(talks?.map((talk) => talk.category) ?? [])];
-  const visibleTalks = talks ? filterTalks(talks, query, category) : undefined;
+  const playableTalks = candidates?.filter(hasAppPlayback);
   const selectedIndex =
     params.watch && /^\d+$/.test(params.watch) ? Number(params.watch) : -1;
+  const originalIndexByVideoId = new Map<string, number>();
+  playableTalks?.forEach((talk, index) => {
+    if (talk.playback?.kind === "youtube") {
+      originalIndexByVideoId.set(talk.playback.id, index);
+    }
+  });
+  const selectedVideoId =
+    !samples &&
+    playableTalks &&
+    Number.isSafeInteger(selectedIndex) &&
+    selectedIndex >= 0 &&
+    selectedIndex < playableTalks.length &&
+    playableTalks[selectedIndex].playback?.kind === "youtube"
+      ? playableTalks[selectedIndex].playback.id
+      : undefined;
+  const metadata = samples
+    ? undefined
+    : await loadYoutubeMetadata(
+        featured.flatMap((talk) =>
+          talk.playback?.kind === "youtube" ? [talk.playback.id] : [],
+        ),
+        selectedVideoId,
+      );
+  const talks = playableTalks?.map((talk) => {
+    const id = talk.playback?.kind === "youtube" ? talk.playback.id : undefined;
+    const isSelected = id !== undefined && id === selectedVideoId;
+    return {
+      ...talk,
+      publishedAt: id ? metadata?.publicationTimes.get(id) : undefined,
+      views: isSelected ? (metadata?.selectedViews ?? talk.views) : null,
+      viewsCheckedAt: isSelected ? metadata?.viewsCheckedAt : undefined,
+    };
+  });
+  const orderedTalks = talks && !samples ? sortTalksNewestFirst(talks) : talks;
+  const topics = [...new Set(orderedTalks?.map((talk) => talk.category) ?? [])];
+  const visibleTalks = orderedTalks
+    ? filterTalks(orderedTalks, query, category)
+    : undefined;
   if (
     talks &&
     Number.isSafeInteger(selectedIndex) &&
@@ -48,6 +91,8 @@ export default async function Today({
         topics={topics}
         query={query}
         category={category}
+        youtubeMetadata={metadata}
+        metadataVideoCount={featured.length}
       />
     );
   }
@@ -59,6 +104,12 @@ export default async function Today({
         category={category}
       />
       <main className="wrap">
+        {!samples && (
+          <YoutubeMetadataNotice
+            metadata={metadata}
+            videoCount={featured.length}
+          />
+        )}
         <TopicChips
           topics={topics}
           samples={samples}
@@ -115,7 +166,7 @@ export default async function Today({
             </span>
           )}
         </div>
-        {!talks?.length && (
+        {!orderedTalks?.length && (
           <section>
             <h2>
               {!candidates
@@ -133,17 +184,27 @@ export default async function Today({
             </p>
           </section>
         )}
-        {talks && talks.length > 0 && visibleTalks?.length === 0 && (
-          <section>
-            <h2>No talks found</h2>
-            <p>Try a different search or topic.</p>
-          </section>
-        )}
+        {orderedTalks &&
+          orderedTalks.length > 0 &&
+          visibleTalks?.length === 0 && (
+            <section>
+              <h2>No talks found</h2>
+              <p>Try a different search or topic.</p>
+            </section>
+          )}
         {visibleTalks?.map(({ talk, index }) => (
           <Selection
             key={index}
             talk={talk}
-            href={collectionHref({ samples, query, category, watch: index })}
+            href={collectionHref({
+              samples,
+              query,
+              category,
+              watch:
+                talk.playback?.kind === "youtube"
+                  ? (originalIndexByVideoId.get(talk.playback.id) ?? index)
+                  : index,
+            })}
           />
         ))}
       </main>

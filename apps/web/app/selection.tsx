@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { Eye, Play } from "lucide-react";
+import { Play } from "lucide-react";
 import type { Talk } from "../../../packages/edition";
+import { VideoMetadata } from "./video-metadata";
 
 export function Selection({ talk, href }: { talk: Talk; href: string }) {
   const media = talk.playback;
@@ -15,16 +16,10 @@ export function Selection({ talk, href }: { talk: Talk; href: string }) {
           </Link>
         </h2>
         {talk.description && <p>{talk.description}</p>}
-      </div>
-      <div className="details flex items-center flex-wrap">
-        <strong>{talk.speaker}</strong>
-        <span>{talk.event}</span>
-        {talk.views !== null && (
-          <span className="views inline-flex items-center">
-            <Eye size={14} aria-hidden />
-            {talk.views.toLocaleString("en-US")} views
-          </span>
-        )}
+        <div className="details flex items-center flex-wrap">
+          <strong>{talk.speaker}</strong>
+          <span>{talk.event}</span>
+        </div>
       </div>
       <Link
         href={href}
@@ -41,6 +36,12 @@ export function Selection({ talk, href }: { talk: Talk; href: string }) {
           </i>
         )}
       </Link>
+      <VideoMetadata
+        views={talk.views}
+        published={talk.published}
+        publishedAt={talk.publishedAt}
+        viewsCheckedAt={talk.viewsCheckedAt}
+      />
     </article>
   );
 }

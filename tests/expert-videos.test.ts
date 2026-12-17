@@ -25,6 +25,7 @@ const candidate = (
   metadataVerified: true,
   qualityEligible: true,
   rightsCleared: true,
+  publicWatchPageVerified: true,
   embeddedPlaybackVerified: true,
   ...overrides,
 });
@@ -55,25 +56,28 @@ test("the offline expert directory contains the eighteen approved profiles", () 
   );
 });
 
-test("eligible videos rank by permitted raw views within a publication window", () => {
+test("expert videos sort newest-first regardless of view counts", () => {
   const result = selectExpertVideos(
     "matt-pocock",
     [
-      candidate("aaaaaaaaaaa", { views: 20 }),
-      candidate("bbbbbbbbbbb", { views: 80 }),
-      candidate("ccccccccccc", { views: 50 }),
+      candidate("aaaaaaaaaaa", {
+        published: "2026-12-10",
+        views: 100_000,
+      }),
+      candidate("bbbbbbbbbbb", { published: "2026-12-12", views: 1 }),
+      candidate("ccccccccccc", { published: "2026-12-11", views: 50 }),
     ],
     "2026-12-15",
   );
 
-  assert.equal(result.rankingBasis, "permitted public views");
+  assert.equal(result.rankingBasis, "verified publication date");
   assert.deepEqual(
     result.videos.map((video) => video.videoId),
     ["bbbbbbbbbbb", "ccccccccccc", "aaaaaaaaaaa"],
   );
 });
 
-test("recent publication windows take priority before older archive records", () => {
+test("newest-first ordering includes older archive records after recent videos", () => {
   const result = selectExpertVideos(
     "matt-pocock",
     [
@@ -88,30 +92,6 @@ test("recent publication windows take priority before older archive records", ()
   assert.deepEqual(
     result.videos.map((video) => video.videoId),
     ["aaaaaaaaaaa", "bbbbbbbbbbb", "ccccccccccc", "ddddddddddd"],
-  );
-});
-
-test("one unverified view count switches the whole expert list to recency", () => {
-  const result = selectExpertVideos(
-    "matt-pocock",
-    [
-      candidate("aaaaaaaaaaa", {
-        published: "2026-12-10",
-        views: 10_000,
-      }),
-      candidate("bbbbbbbbbbb", {
-        published: "2026-12-12",
-        views: 100_000,
-        viewsVerified: false,
-      }),
-    ],
-    "2026-12-15",
-  );
-
-  assert.equal(result.rankingBasis, "verified publication date");
-  assert.deepEqual(
-    result.videos.map((video) => video.videoId),
-    ["bbbbbbbbbbb", "aaaaaaaaaaa"],
   );
 });
 
@@ -131,7 +111,23 @@ test("videos without verified embedded playback are excluded", () => {
   );
 });
 
-test("view ties break by publication date and then title", () => {
+test("videos without a verified public watch page are excluded", () => {
+  const result = selectExpertVideos(
+    "matt-pocock",
+    [
+      candidate("aaaaaaaaaaa", { publicWatchPageVerified: false }),
+      candidate("bbbbbbbbbbb"),
+    ],
+    "2026-12-15",
+  );
+
+  assert.deepEqual(
+    result.videos.map((video) => video.videoId),
+    ["bbbbbbbbbbb"],
+  );
+});
+
+test("publication-date ties break by title and then video ID", () => {
   const result = selectExpertVideos(
     "matt-pocock",
     [
@@ -157,6 +153,26 @@ test("view ties break by publication date and then title", () => {
   assert.deepEqual(
     result.videos.map((video) => video.videoId),
     ["ccccccccccc", "bbbbbbbbbbb", "aaaaaaaaaaa"],
+  );
+});
+
+test("expert lists return up to ten newest videos subject to category limits", () => {
+  const records = Array.from({ length: 12 }, (_, index) => {
+    const day = index + 1;
+    return candidate(String(day).padStart(11, "0"), {
+      published: `2026-12-${String(day).padStart(2, "0")}`,
+      primaryCategory:
+        day <= 4 ? "Agents" : day <= 8 ? "Machine learning" : "AI coding",
+    });
+  });
+  const result = selectExpertVideos("matt-pocock", records, "2026-12-15");
+
+  assert.equal(result.videos.length, 10);
+  assert.deepEqual(
+    result.videos.map((video) => video.videoId),
+    Array.from({ length: 10 }, (_, index) =>
+      String(12 - index).padStart(11, "0"),
+    ),
   );
 });
 

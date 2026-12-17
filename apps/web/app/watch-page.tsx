@@ -4,6 +4,12 @@ import type { Talk } from "../../../packages/edition";
 import { collectionHref } from "./search";
 import { TopicChips } from "./topic-chips";
 import { AppHeader } from "./app-header";
+import {
+  formatPublicationTime,
+  VideoMetadata,
+  YoutubeMetadataNotice,
+} from "./video-metadata";
+import type { YoutubeMetadata } from "./youtube-metadata";
 
 function WatchMedia({ talk }: { talk: Talk }) {
   const media = talk.playback;
@@ -48,6 +54,12 @@ function Recommendation({ talk, href }: { talk: Talk; href: string }) {
         <span className="recommendation-copy">
           <strong>{talk.title}</strong>
           <span>{talk.speaker}</span>
+          <VideoMetadata
+            views={talk.views}
+            published={talk.published}
+            publishedAt={talk.publishedAt}
+            viewsCheckedAt={talk.viewsCheckedAt}
+          />
         </span>
       </Link>
     </li>
@@ -62,6 +74,8 @@ export function WatchPage({
   topics,
   query,
   category,
+  youtubeMetadata,
+  metadataVideoCount,
 }: {
   talks: Talk[];
   selectedIndex: number;
@@ -70,6 +84,8 @@ export function WatchPage({
   topics: string[];
   query?: string;
   category?: string;
+  youtubeMetadata?: YoutubeMetadata;
+  metadataVideoCount?: number;
 }) {
   const talk = talks[selectedIndex];
   const backHref = collectionHref({ samples, expertId, query, category });
@@ -113,6 +129,10 @@ export function WatchPage({
           <ArrowLeft size={16} aria-hidden />
           {expertId ? "Back to expert videos" : "Back to talks"}
         </Link>
+        <YoutubeMetadataNotice
+          metadata={youtubeMetadata}
+          videoCount={metadataVideoCount ?? talks.length}
+        />
         <div className="watch-layout">
           <section className="watch-content" aria-labelledby="watch-title">
             <div className="watch-player">
@@ -125,6 +145,12 @@ export function WatchPage({
               <span>{talk.duration}</span>
               {talk.level && <span>{talk.level}</span>}
             </div>
+            <VideoMetadata
+              views={talk.views}
+              published={talk.published}
+              publishedAt={talk.publishedAt}
+              viewsCheckedAt={talk.viewsCheckedAt}
+            />
             <p>{talk.description}</p>
             {(media?.kind === "youtube" || media?.kind === "link") && (
               <a
@@ -139,8 +165,12 @@ export function WatchPage({
             )}
             <dl className="watch-facts">
               <div>
-                <dt>Publication date</dt>
-                <dd>{talk.published ?? "Unknown"}</dd>
+                <dt>Published</dt>
+                <dd>
+                  {talk.publishedAt
+                    ? formatPublicationTime(talk.publishedAt)
+                    : (talk.published ?? "Unknown")}
+                </dd>
               </div>
               <div>
                 <dt>Presentation date</dt>

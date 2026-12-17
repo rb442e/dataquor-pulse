@@ -135,3 +135,55 @@ test("collections omit videos without in-app playback", async ({ page }) => {
     await db.$client.end();
   }
 });
+
+test("video cards show relative publication age below the thumbnail", async ({
+  page,
+}) => {
+  const db = connect(true);
+  const day = eq(testEditions.day, "2026-12-15");
+  const published = new Date();
+  published.setUTCDate(published.getUTCDate() - 40);
+  const cardTalk = {
+    ...talks[0],
+    views: null,
+    published: published.toISOString().slice(0, 10),
+    playback: { kind: "local" as const, src: "/graph.webm" },
+  };
+
+  try {
+    await db
+      .update(testEditions)
+      .set({ talks: [cardTalk] })
+      .where(day);
+    await page.goto("/?view=samples");
+
+    const article = page.getByRole("article");
+    await expect(article.locator(".cover + .video-metadata")).toHaveCount(1);
+    await expect(article.locator(".video-metadata time")).toHaveText("1mo ago");
+    for (const width of [1280, 375]) {
+      await page.setViewportSize({ width, height: 812 });
+      const coverBottom = await article
+        .locator(".cover")
+        .evaluate((element) => element.getBoundingClientRect().bottom);
+      const metadataTop = await article
+        .locator(".video-metadata")
+        .evaluate((element) => element.getBoundingClientRect().top);
+      expect(metadataTop).toBeGreaterThanOrEqual(coverBottom);
+      if (width === 1280) {
+        const descriptionBottom = await article
+          .locator(".copy p")
+          .evaluate((element) => element.getBoundingClientRect().bottom);
+        const speakerTop = await article
+          .locator(".details")
+          .evaluate((element) => element.getBoundingClientRect().top);
+        expect(speakerTop - descriptionBottom).toBeLessThanOrEqual(16);
+      }
+      await expect
+        .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+        .toBe(width);
+    }
+  } finally {
+    await db.update(testEditions).set({ talks }).where(day);
+    await db.$client.end();
+  }
+});

@@ -29,6 +29,33 @@ export function hasAppPlayback(talk: Talk) {
   return talk.playback?.kind === "youtube" || talk.playback?.kind === "local";
 }
 
+export function sortTalksNewestFirst(talks: readonly Talk[]): Talk[] {
+  return talks
+    .map((talk, index) => ({
+      talk,
+      index,
+      publishedAt: parsePublicationTime(talk),
+    }))
+    .sort((left, right) => {
+      if (left.publishedAt === undefined) {
+        return right.publishedAt === undefined ? left.index - right.index : 1;
+      }
+      if (right.publishedAt === undefined) return -1;
+      return right.publishedAt - left.publishedAt || left.index - right.index;
+    })
+    .map(({ talk }) => talk);
+}
+
+function parsePublicationTime(talk: Talk): number | undefined {
+  for (const publication of [talk.publishedAt, talk.published]) {
+    if (!publication) continue;
+
+    const timestamp = Date.parse(publication);
+    if (Number.isFinite(timestamp)) return timestamp;
+  }
+  return undefined;
+}
+
 export function filterTalks(talks: Talk[], query?: string, category?: string) {
   const terms = query?.toLowerCase().trim().split(/\s+/).filter(Boolean) ?? [];
   return talks

@@ -16,6 +16,7 @@ export const talk = z.object({
   playback: playback.optional(),
   level: z.string().optional(),
   published: z.iso.date().optional(),
+  publishedAt: z.iso.datetime().optional(),
   presented: z.iso.date().optional(),
   description: z.string(),
   speaker: z.string(),
@@ -27,6 +28,7 @@ export const talk = z.object({
     .regex(/^\/[a-z0-9-]+\.svg$/)
     .nullable(),
   views: z.number().int().nonnegative().nullable(),
+  viewsCheckedAt: z.iso.datetime().optional(),
 });
 
 export type Talk = z.infer<typeof talk>;

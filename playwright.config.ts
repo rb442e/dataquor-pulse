@@ -29,6 +29,7 @@ export default defineConfig({
       env: {
         NEXT_TELEMETRY_DISABLED: "1",
         RADAR_API: "http://127.0.0.1:4141",
+        YOUTUBE_API_KEY: "",
         RADAR_DAILY_EDITION_LIMIT:
           process.env.RADAR_DAILY_EDITION_LIMIT ?? "30",
       },
