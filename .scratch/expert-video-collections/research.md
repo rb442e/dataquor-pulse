@@ -4,9 +4,15 @@
 
 ## Outcome
 
-No expert video is included until its source metadata and in-app embedded
-playback are verified. The catalog is intentionally empty rather than listing
-videos that may not play.
+No new expert-archive record is included until its source metadata and in-app
+embedded playback are verified. The verified expert catalog remains empty
+rather than claiming unverified archive entries.
+
+When an expert has no verified archive records, the profile now falls back to
+matching talks already present in the curated Featured collection. This is a
+cross-listing of existing records, not a live channel search or a claim that
+the Featured collection is a complete expert archive. It uses the same in-app
+player and request-time publication metadata as the Featured list.
 
 The public watch page for [Full Walkthrough: Workflow for AI Coding](https://www.youtube.com/watch?v=-QFHIoCo-Ko)
 identified Matt Pocock, AI Engineer as uploader, and April 24, 2026 as the

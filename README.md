@@ -13,6 +13,21 @@ Use Node 22 and pnpm 10. The launcher looks for project-local pnpm, then pnpm on
 
 Visit [Today](http://127.0.0.1:3000). The API runs on loopback port 4040. Stop the reader and API with Ctrl+C. Setup and startup both apply the idempotent migration and insert today's sample in US Eastern time only if that date has no edition. The reader distinguishes a published empty selection from a missing edition.
 
+### Open Today on your phone
+
+The web app listens on the local network so a phone on the same trusted Wi-Fi
+can open it. Start `./pnpmw dev` on your Mac, then find its Wi-Fi address:
+
+```sh
+ipconfig getifaddr en0
+```
+
+On the phone, open `http://<Mac-IP-address>:3000`, replacing the placeholder
+with the address printed by the command. Keep the Mac and app running. If
+macOS asks, allow incoming connections on your private network. Do not expose
+port 3000 through your router or use this unauthenticated development app on
+public Wi-Fi. The API remains accessible only from the Mac itself.
+
 Set `RADAR_DAILY_EDITION_LIMIT` to a positive integer to change the maximum number of videos in a daily edition; it defaults to `30`. Set the same value for the reader and API. For example: `RADAR_DAILY_EDITION_LIMIT=40 ./pnpmw dev`.
 
 ### Database options

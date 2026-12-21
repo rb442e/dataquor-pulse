@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, ExternalLink } from "lucide-react";
+import { ArrowLeft, ExternalLink, Play } from "lucide-react";
 import type { Talk } from "../../../packages/edition";
 import { collectionHref } from "./search";
 import { TopicChips } from "./topic-chips";
@@ -49,6 +49,9 @@ function Recommendation({ talk, href }: { talk: Talk; href: string }) {
           {talk.thumbnail && (
             <img src={talk.thumbnail} width="384" height="216" alt="" />
           )}
+          <i className="recommendation-play" aria-hidden>
+            <Play size={18} fill="currentColor" />
+          </i>
           <span>{talk.duration}</span>
         </span>
         <span className="recommendation-copy">
@@ -76,6 +79,7 @@ export function WatchPage({
   category,
   youtubeMetadata,
   metadataVideoCount,
+  watchIndices,
 }: {
   talks: Talk[];
   selectedIndex: number;
@@ -86,6 +90,7 @@ export function WatchPage({
   category?: string;
   youtubeMetadata?: YoutubeMetadata;
   metadataVideoCount?: number;
+  watchIndices?: readonly number[];
 }) {
   const talk = talks[selectedIndex];
   const backHref = collectionHref({ samples, expertId, query, category });
@@ -198,7 +203,7 @@ export function WatchPage({
                       expertId,
                       query,
                       category,
-                      watch: index,
+                      watch: watchIndices?.[index] ?? index,
                     })}
                   />
                 ))}

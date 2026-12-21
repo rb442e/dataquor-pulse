@@ -3,37 +3,18 @@ import { AppHeader } from "../../app-header";
 import { Selection } from "../../selection";
 import { TopicChips } from "../../topic-chips";
 import { WatchPage } from "../../watch-page";
-import { collectionHref, filterTalks, hasAppPlayback } from "../../search";
 import {
-  experts,
-  selectExpertVideos,
-  type ExpertVideoRecord,
-} from "../../../../../packages/expert-videos";
-import type { Talk } from "../../../../../packages/edition";
+  collectionHref,
+  filterTalks,
+  hasAppPlayback,
+  limitExpertTalks,
+  sortTalksNewestFirst,
+  watchIndicesForDisplayOrder,
+} from "../../search";
+import { experts } from "../../../../../packages/expert-videos";
+import { expertTalksForProfile } from "../../expert-talks";
 import { YoutubeMetadataNotice } from "../../video-metadata";
 import { loadYoutubeMetadata } from "../../youtube-metadata";
-
-function asTalk(record: ExpertVideoRecord): Talk {
-  const totalSeconds = record.durationSeconds;
-  const hours = Math.floor(totalSeconds / 3600);
-  const minutes = Math.floor((totalSeconds % 3600) / 60);
-  const seconds = totalSeconds % 60;
-
-  return {
-    title: record.title,
-    speaker: record.speaker,
-    event: record.uploader,
-    duration: hours
-      ? `${hours}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`
-      : `${minutes}:${String(seconds).padStart(2, "0")}`,
-    views: null,
-    category: record.primaryCategory,
-    thumbnail: null,
-    description: "",
-    published: record.published,
-    playback: { kind: "youtube", id: record.videoId },
-  };
-}
 
 export default async function ExpertProfile({
   params,
@@ -52,26 +33,32 @@ export default async function ExpertProfile({
 
   const query = filters.q?.trim() || undefined;
   const category = filters.category || undefined;
-  const selection = selectExpertVideos(expertId);
-  const playableTalks = selection.videos.map(asTalk).filter(hasAppPlayback);
+  const { talks: candidateTalks, usingFeaturedFallback } =
+    expertTalksForProfile(expertId);
+  const originalIndexByVideoId = new Map<string, number>();
+  candidateTalks.forEach((talk, index) => {
+    if (talk.playback?.kind === "youtube") {
+      originalIndexByVideoId.set(talk.playback.id, index);
+    }
+  });
   const selectedIndex =
     filters.watch && /^\d+$/.test(filters.watch) ? Number(filters.watch) : -1;
   const selectedVideoId =
     Number.isSafeInteger(selectedIndex) &&
     selectedIndex >= 0 &&
-    selectedIndex < playableTalks.length &&
-    playableTalks[selectedIndex].playback?.kind === "youtube"
-      ? playableTalks[selectedIndex].playback.id
+    selectedIndex < candidateTalks.length &&
+    candidateTalks[selectedIndex].playback?.kind === "youtube"
+      ? candidateTalks[selectedIndex].playback.id
       : undefined;
-  const metadata = playableTalks.length
+  const metadata = candidateTalks.length
     ? await loadYoutubeMetadata(
-        playableTalks.flatMap((talk) =>
+        candidateTalks.flatMap((talk) =>
           talk.playback?.kind === "youtube" ? [talk.playback.id] : [],
         ),
         selectedVideoId,
       )
     : undefined;
-  const talks = playableTalks.map((talk) => {
+  const talks = candidateTalks.map((talk) => {
     const id = talk.playback?.kind === "youtube" ? talk.playback.id : undefined;
     const isSelected = id !== undefined && id === selectedVideoId;
     return {
@@ -81,30 +68,47 @@ export default async function ExpertProfile({
       viewsCheckedAt: isSelected ? metadata?.viewsCheckedAt : undefined,
     };
   });
-  const topics = [...new Set(talks.map((talk) => talk.category))];
-  const visibleTalks = filterTalks(talks, query, category);
+  const orderedTalks = sortTalksNewestFirst(talks);
+  const displayTalks = usingFeaturedFallback
+    ? limitExpertTalks(orderedTalks)
+    : orderedTalks;
+  const watchIndices = watchIndicesForDisplayOrder(
+    candidateTalks,
+    displayTalks,
+  );
+  const selectedDisplayIndex = selectedVideoId
+    ? displayTalks.findIndex(
+        (talk) =>
+          talk.playback?.kind === "youtube" &&
+          talk.playback.id === selectedVideoId,
+      )
+    : -1;
+  const topics = [...new Set(displayTalks.map((talk) => talk.category))];
+  const visibleTalks = filterTalks(displayTalks, query, category);
+  const rankingBasis = usingFeaturedFallback
+    ? metadata?.publicationTimes.size
+      ? "existing Featured talks, ordered by publication date when available"
+      : "existing Featured list order (publication dates unavailable)"
+    : "verified publication date";
 
-  if (
-    Number.isSafeInteger(selectedIndex) &&
-    selectedIndex >= 0 &&
-    selectedIndex < talks.length
-  ) {
+  if (selectedDisplayIndex >= 0) {
     return (
       <WatchPage
-        talks={talks}
-        selectedIndex={selectedIndex}
+        talks={displayTalks}
+        selectedIndex={selectedDisplayIndex}
         samples={false}
         expertId={expertId}
         topics={topics}
         query={query}
         category={category}
         youtubeMetadata={metadata}
-        metadataVideoCount={talks.length}
+        metadataVideoCount={candidateTalks.length}
+        watchIndices={watchIndices}
       />
     );
   }
 
-  const isUncatalogued = talks.length === 0;
+  const isUncatalogued = displayTalks.length === 0;
   const hasFilters = Boolean(query || category);
 
   return (
@@ -116,7 +120,10 @@ export default async function ExpertProfile({
         inExperts
       />
       <main className="wrap experts-page">
-        <YoutubeMetadataNotice metadata={metadata} videoCount={talks.length} />
+        <YoutubeMetadataNotice
+          metadata={metadata}
+          videoCount={candidateTalks.length}
+        />
         <TopicChips
           topics={topics}
           samples={false}
@@ -128,9 +135,7 @@ export default async function ExpertProfile({
           <div>
             <h1>{expert.name}</h1>
             <p className="subtitle">{expert.expertise}</p>
-            <p className="ranking-basis">
-              Newest first by {selection.rankingBasis}
-            </p>
+            <p className="ranking-basis">{rankingBasis}</p>
           </div>
           <span className="count">
             {visibleTalks.length}{" "}
@@ -141,8 +146,8 @@ export default async function ExpertProfile({
           <section className="empty-state">
             <h2>No verified playable videos</h2>
             <p>
-              The curated catalog has no videos for {expert.name} that meet the
-              verification and in-app playback requirements yet.
+              No videos for {expert.name} are in the verified catalog or the
+              current Featured collection yet.
             </p>
             <div className="empty-actions">
               {hasFilters && (
@@ -177,7 +182,10 @@ export default async function ExpertProfile({
                 expertId,
                 query,
                 category,
-                watch: index,
+                watch:
+                  talk.playback?.kind === "youtube"
+                    ? (originalIndexByVideoId.get(talk.playback.id) ?? index)
+                    : index,
               })}
             />
           ))

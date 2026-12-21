@@ -36,6 +36,9 @@ test("a selected talk opens one player beside related videos", async ({
   const related = page.getByRole("complementary", { name: "Related videos" });
   await expect(related.getByRole("listitem")).toHaveCount(featured.length - 1);
   await expect(
+    related.locator(".recommendation-thumb svg.lucide-play"),
+  ).toHaveCount(featured.length - 1);
+  await expect(
     related.getByRole("link", {
       name: /Full Walkthrough: Workflow for AI Coding/,
     }),

@@ -29,6 +29,22 @@ export function hasAppPlayback(talk: Talk) {
   return talk.playback?.kind === "youtube" || talk.playback?.kind === "local";
 }
 
+export function watchIndicesForDisplayOrder(
+  sourceOrder: readonly Talk[],
+  displayOrder: readonly Talk[],
+): number[] {
+  const sourceIndexByPlayback = new Map<string, number>();
+  sourceOrder.forEach((talk, index) => {
+    const key = playbackKey(talk);
+    if (key) sourceIndexByPlayback.set(key, index);
+  });
+
+  return displayOrder.map((talk, index) => {
+    const key = playbackKey(talk);
+    return key ? (sourceIndexByPlayback.get(key) ?? index) : index;
+  });
+}
+
 export function sortTalksNewestFirst(talks: readonly Talk[]): Talk[] {
   return talks
     .map((talk, index) => ({
@@ -44,6 +60,22 @@ export function sortTalksNewestFirst(talks: readonly Talk[]): Talk[] {
       return right.publishedAt - left.publishedAt || left.index - right.index;
     })
     .map(({ talk }) => talk);
+}
+
+export function limitExpertTalks(talks: readonly Talk[]): Talk[] {
+  const categoryCounts = new Map<string, number>();
+  const limited: Talk[] = [];
+
+  for (const talk of talks) {
+    const count = categoryCounts.get(talk.category) ?? 0;
+    if (count >= 4) continue;
+
+    limited.push(talk);
+    categoryCounts.set(talk.category, count + 1);
+    if (limited.length === 10) break;
+  }
+
+  return limited;
 }
 
 function parsePublicationTime(talk: Talk): number | undefined {
@@ -80,4 +112,14 @@ export function filterTalks(talks: Talk[], query?: string, category?: string) {
         .toLowerCase();
       return terms.every((term) => searchable.includes(term));
     });
+}
+
+function playbackKey(talk: Talk): string | undefined {
+  if (talk.playback?.kind === "youtube") {
+    return `youtube:${talk.playback.id}`;
+  }
+  if (talk.playback?.kind === "local") {
+    return `local:${talk.playback.src}`;
+  }
+  return undefined;
 }

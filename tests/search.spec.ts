@@ -1,5 +1,13 @@
 import { expect, test } from "@playwright/test";
 import { featured } from "../apps/web/app/featured";
+import { watchIndicesForDisplayOrder } from "../apps/web/app/search";
+
+test("watch indices preserve source videos after publication sorting", () => {
+  const sourceOrder = [featured[2], featured[10]];
+  const newestFirst = [...sourceOrder].reverse();
+
+  expect(watchIndicesForDisplayOrder(sourceOrder, newestFirst)).toEqual([1, 0]);
+});
 
 test("header search keeps the selected collection without showing unplayable talks", async ({
   page,
